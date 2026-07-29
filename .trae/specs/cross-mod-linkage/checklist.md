@@ -1,0 +1,15 @@
+- [ ] Checkpoint 1: 包路径调整完成，所有 Java 文件的 package 声明正确更新为 `common.cn.kafei.simukraft.extra`
+- [ ] Checkpoint 2: `build.gradle` 已添加对 New-Simukraft 的依赖，项目能成功编译
+- [ ] Checkpoint 3: `ExtraCompat.java` 适配层创建完成，能正确调用主模组的城市、经济、市民 API
+- [ ] Checkpoint 4: 网络包注册整合完成，客户端-服务端通信正常工作
+- [ ] Checkpoint 5: 喂食系统重构完成，使用 `CitizenFoodConsumptionService` 替代自定义喂食逻辑
+- [ ] Checkpoint 6: NPC 自动买饭机制整合完成，饥饿 NPC 能自动去商业店购买食物
+- [ ] Checkpoint 7: 喂食站 UI 优化完成，界面风格与主模组一致
+- [ ] Checkpoint 8: 市场系统重构完成，使用 `EconomyService` 处理资金存取
+- [ ] Checkpoint 9: 市场交易能自动记录财政流水，资金变动可追溯
+- [ ] Checkpoint 10: 商业库存与市场联动完成，商业物品可上架到市场
+- [ ] Checkpoint 11: 收购订单扩展完成，支持工业/农业产出自动填充
+- [ ] Checkpoint 12: 玩家间交易整合完成，支持家庭成员便捷转账
+- [ ] Checkpoint 13: UI 框架统一完成，所有界面风格与主模组一致
+- [ ] Checkpoint 14: 完整构建测试通过，无编译错误和运行时异常
+- [ ] Checkpoint 15: 存档兼容性测试通过，旧版存档数据能正确迁移

@@ -1,0 +1,18 @@
+- [x] Checkpoint 1: stock 包结构创建完成
+- [x] Checkpoint 2: StockSavedData 持久化存储实现完成
+- [x] Checkpoint 3: StockService 实现完成，支持股票定义、价格更新、买入卖出、持仓管理、手续费计算
+- [x] Checkpoint 4: 股票网络包创建完成
+- [x] Checkpoint 5: 股票网络包在 ModNetwork.java 中注册成功
+- [x] Checkpoint 6: 股票GUI界面创建完成（StockScreen.java）
+- [x] Checkpoint 7: 经济系统GUI添加股票按钮，点击可打开股票界面
+- [x] Checkpoint 8: 翻译键添加完成（en_us.json 和 zh_cn.json）
+- [x] Checkpoint 9: 每日价格更新集成完成
+- [x] Checkpoint 10: 股票列表显示正确（名称、价格、涨跌额、涨跌幅）
+- [x] Checkpoint 11: 买入功能测试通过，资金足够时能正确买入股票
+- [x] Checkpoint 12: 卖出功能测试通过，持仓足够时能正确卖出股票
+- [x] Checkpoint 13: 手续费计算正确（买入卖出各1%）
+- [x] Checkpoint 14: 持仓管理显示正确（数量、成本、市值、盈亏）
+- [x] Checkpoint 15: 交易历史记录正确
+- [x] Checkpoint 16: 市场指数显示正确
+- [x] Checkpoint 17: 数据持久化测试通过，服务器重启后数据保持不变
+- [x] Checkpoint 18: 项目成功编译，无编译错误

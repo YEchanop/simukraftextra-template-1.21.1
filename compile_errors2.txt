@@ -1,0 +1,48 @@
+﻿Reusing configuration cache.
+> Task :createMinecraftArtifacts UP-TO-DATE
+
+> Task :compileJava
+.\gradlew.bat : C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\ItemSelect
+Screen.java:220: 错误: 方法不会覆盖或实现超类型的方法
+At line:15 char:7447
++ ... _modules\@vscode\ripgrep\bin'; .\gradlew.bat compileJava 2>&1 | Out-F ...
++                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\n\Desk...方法不会覆盖或实现超类型的方法:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    @Override
+    ^
+C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\ItemSelectScreen.java:222:
+ 错误: 找不到符号
+        super.renderHoveredTooltip(guiGraphics, mouseX, mouseY);
+             ^
+  符号: 方法 renderHoveredTooltip(GuiGraphics,int,int)
+2 个错误
+
+> Task :compileJava FAILED
+
+[Incubating] Problems report is available at: file:///C:/Users/n/Desktop/simukraftextra-template-1.21.1/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\ItemSelectScreen.java:22
+2: 错误: 找不到符号
+          super.renderHoveredTooltip(guiGraphics, mouseX, mouseY);
+               ^
+    符号: 方法 renderHoveredTooltip(GuiGraphics,int,int)
+  C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\ItemSelectScreen.java:22
+0: 错误: 方法不会覆盖或实现超类型的方法
+      @Override
+      ^
+  2 个错误
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 5s
+2 actionable tasks: 1 executed, 1 up-to-date
+Configuration cache entry reused.

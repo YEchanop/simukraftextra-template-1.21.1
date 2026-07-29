@@ -1,0 +1,15 @@
+- [x] Checkpoint 1: 贷款数据模型创建完成，包含本金、贷款日、已还款状态
+- [x] Checkpoint 2: 贷款服务实现完成，支持申请、利息计算、还款功能
+- [x] Checkpoint 3: 贷款网络包创建完成（RequestLoanPacket, GetLoanStatusPacket, RepayLoanPacket, LoanStatusPacket, LoanResultPacket）
+- [x] Checkpoint 4: 贷款网络包在 ModNetwork.java 中注册成功
+- [x] Checkpoint 5: 贷款GUI界面创建完成（LoanScreen.java）
+- [x] Checkpoint 6: 经济系统GUI添加贷款按钮，点击可打开贷款界面
+- [x] Checkpoint 7: 翻译键添加完成（en_us.json 和 zh_cn.json）
+- [x] Checkpoint 8: 游戏日利息更新集成完成，逾期每天增加2%利息
+- [x] Checkpoint 9: 贷款申请功能测试通过，城市资金正确增加
+- [x] Checkpoint 10: 贷款状态显示正确（金额、到期日、利息、是否逾期）
+- [x] Checkpoint 11: 还款功能测试通过，资金足够时能正确还清贷款
+- [x] Checkpoint 12: 资金不足提示正确显示，贷款状态不变
+- [x] Checkpoint 13: 逾期利息计算正确，超过30天后每天增加2%
+- [x] Checkpoint 14: 项目成功编译，无编译错误
+- [x] Checkpoint 15: 完整功能测试通过，无运行时异常

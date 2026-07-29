@@ -1,0 +1,76 @@
+﻿To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Reusing configuration cache.
+> Task :createMinecraftArtifacts UP-TO-DATE
+
+> Task :compileJava
+gradlew.bat : C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\MarketBlackl
+istReloadHandler.java:7: 错误: 找不到符号
+At line:15 char:7783
++ ... tra-template-1.21.1; gradlew.bat compileJava --no-daemon 2>&1 | Out-F ...
++                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\n\Desk...va:7: 错误: 找不到符号:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+import net.neoforged.neoforge.event.server.ServerReloadEvent;
+                                          ^
+  符号:   类 ServerReloadEvent
+  位置: 程序包 net.neoforged.neoforge.event.server
+C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\MarketBlacklistReloadHandl
+er.java:8: 错误: 程序包net.neoforged.neoforge.eventbus.api不存在
+import net.neoforged.neoforge.eventbus.api.SubscribeEvent;
+                                          ^
+C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\MarketBlacklistReloadHandl
+er.java:16: 错误: 找不到符号
+    public void onServerReload(ServerReloadEvent event) {
+                               ^
+  符号:   类 ServerReloadEvent
+  位置: 类 MarketBlacklistReloadHandler
+C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\MarketBlacklistReloadHandl
+er.java:15: 错误: 找不到符号
+    @SubscribeEvent
+     ^
+  符号:   类 SubscribeEvent
+  位置: 类 MarketBlacklistReloadHandler
+4 个错误
+
+> Task :compileJava FAILED
+
+[Incubating] Problems report is available at: file:///C:/Users/n/Desktop/simukraftextra-template-1.21.1/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\MarketBlacklistReloadHan
+dler.java:7: 错误: 找不到符号
+  import net.neoforged.neoforge.event.server.ServerReloadEvent;
+                                            ^
+    符号:   类 ServerReloadEvent
+    位置: 程序包 net.neoforged.neoforge.event.server
+  C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\MarketBlacklistReloadHan
+dler.java:16: 错误: 找不到符号
+      public void onServerReload(ServerReloadEvent event) {
+                                 ^
+    符号:   类 ServerReloadEvent
+    位置: 类 MarketBlacklistReloadHandler
+  C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\MarketBlacklistReloadHan
+dler.java:15: 错误: 找不到符号
+      @SubscribeEvent
+       ^
+    符号:   类 SubscribeEvent
+    位置: 类 MarketBlacklistReloadHandler
+  C:\Users\n\Desktop\simukraftextra-template-1.21.1\src\main\java\com\sim\u\kraft\extra\market\MarketBlacklistReloadHan
+dler.java:8: 错误: 程序包net.neoforged.neoforge.eventbus.api不存在
+  import net.neoforged.neoforge.eventbus.api.SubscribeEvent;
+                                            ^
+  4 个错误
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 12s
+2 actionable tasks: 1 executed, 1 up-to-date
+Configuration cache entry reused.
