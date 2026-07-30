@@ -2077,6 +2077,10 @@ public class SimuKraftCompat {
         List<ActiveBuildTask> result = new ArrayList<>();
         if (!simuKraftLoaded) return result;
 
+        // 每次检测前清理过期缓存（不依赖世界重置，超过TTL自动失效）
+        long nowGameTime = level.getGameTime();
+        materialCache.entrySet().removeIf(e -> (nowGameTime - e.getValue().cacheTime) > MATERIAL_CACHE_TTL);
+
         List<ActiveBuildTask> precise = getActiveBuildTasksPrecise(level, shopItems);
         if (!precise.isEmpty()) {
             SimUKraftExtra.LOGGER.debug("[BuilderSupply] 精确模式获取到{}个活跃建造任务", precise.size());
@@ -2363,8 +2367,14 @@ public class SimuKraftCompat {
             int totalBlocks = blocks.size();
             int safeIndex = Math.max(0, Math.min(currentBlockIndex, totalBlocks));
 
-            // 检查缓存是否有效
+            // 用 totalBlocks + TTL 双重验证缓存（totalBlocks 不同说明建筑换了）
+            // 如果 gameTime < cacheTime 说明世界重置了（进/出世界），缓存全部失效
             CachedMaterialData cached = materialCache.get(buildBoxPos);
+            boolean worldReset = cached != null && gameTime < cached.cacheTime;
+            if (worldReset) {
+                materialCache.clear();
+                cached = null;
+            }
             boolean cacheValid = cached != null
                     && cached.totalBlocks == totalBlocks
                     && (gameTime - cached.cacheTime) < MATERIAL_CACHE_TTL;
