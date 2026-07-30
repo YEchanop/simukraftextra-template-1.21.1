@@ -51,6 +51,35 @@ public class SimuKraftCompat {
     private static final ConcurrentMap<BlockPos, CachedMaterialData> materialCache = new ConcurrentHashMap<>();
     private static final long MATERIAL_CACHE_TTL = 12000L;
 
+    /** 缓存 CityJobType 枚举的 toString() 结果，避免每次 extractCitizenInfo 都创建新字符串 */
+    private static final ConcurrentMap<CityJobType, String> jobTypeToStringCache = new ConcurrentHashMap<>();
+
+    private static volatile boolean initialized = false;
+
+    public static void init() {
+        if (initialized) return;
+        initialized = true;
+
+        // JIT 预热：在模组加载阶段调用高频方法，让 JIT 提前编译，避免游戏内首次调用时的 MSPT 尖峰
+        warmupJit();
+        SimUKraftExtra.LOGGER.info("SimuKraftCompat 预初始化完成（已在加载阶段完成JIT预热，避免游戏内MSPT尖峰）");
+    }
+
+    private static void warmupJit() {
+        try {
+            // 预热高频静态方法（传 null 让方法提前返回，不产生副作用）
+            for (int i = 0; i < 100; i++) {
+                CityService.findPlayerCity(null, null);
+                CitizenService.findCitizen(null, null);
+                CityService.allCities(null);
+                CitizenService.listCitizensByCity(null, null);
+                EconomyService.getCityBalance(null, null);
+            }
+        } catch (Exception ignored) {
+            // 预热时抛异常是正常的（参数为 null），忽略即可
+        }
+    }
+
     private static class CachedMaterialData {
         final Map<Item, Integer> totalMaterials;
         final int totalBlocks;
@@ -201,7 +230,7 @@ public class SimuKraftCompat {
             UUID uuid = citizenData.uuid();
             String name = citizenData.name();
             CityJobType jobTypeObj = citizenData.jobType();
-            String jobType = jobTypeObj != null ? jobTypeObj.toString() : "UNEMPLOYED";
+            String jobType = jobTypeObj != null ? jobTypeToStringCache.computeIfAbsent(jobTypeObj, k -> k.toString()) : "UNEMPLOYED";
             String jobId = citizenData.jobId();
             if (jobId == null) jobId = jobType;
             double health = citizenData.health();
