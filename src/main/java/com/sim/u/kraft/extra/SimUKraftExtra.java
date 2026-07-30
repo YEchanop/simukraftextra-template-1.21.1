@@ -107,6 +107,8 @@ public class SimUKraftExtra {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         LOGGER.info("HELLO FROM COMMON SETUP");
+        com.sim.u.kraft.feeding.SimuKraftCompat.init();
+        LOGGER.info("SimuKraftCompat 预初始化完成（已在加载阶段完成反射解析，避免游戏内MSPT尖峰）");
         if (Config.ENABLE_GLOBAL_MARKET.get()) {
             NeoForge.EVENT_BUS.register(new com.sim.u.kraft.economy.market.PendingDeliveryHandler());
             com.sim.u.kraft.economy.market.MarketBlacklistReloadHandler.init();

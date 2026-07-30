@@ -23,6 +23,9 @@ public class SimuKraftCompat {
     /** 缓存 CityPermissionLevel.valueOf() 的结果，避免每次 hasPermission 调用都反射 */
     private static final Map<String, Object> permissionLevelCache = new ConcurrentHashMap<>();
 
+    /** 缓存 CityJobType 枚举的 toString() 结果，避免每次 extractCitizenInfo 都创建新字符串 */
+    private static final Map<Object, String> jobTypeToStringCache = new ConcurrentHashMap<>();
+
     /** 缓存 CityPermissionLevel 枚举常量，避免 hasMemberPermission 每次反射 getField().get() */
     private static Object citizenPermissionLevel;
     private static Object officialPermissionLevel;
@@ -896,13 +899,33 @@ public class SimuKraftCompat {
             }
 
             simuKraftLoaded = true;
+            initialized = true;
             SimUKraftExtra.LOGGER.info("SimuKraft compat initialized successfully");
+
+            warmupJit();
         } catch (Exception e) {
             simuKraftLoaded = false;
+            initialized = true;
             SimUKraftExtra.LOGGER.warn("SimuKraft not found, compat disabled: {}", e.getMessage());
         }
-            initialized = true;
         } // synchronized
+    }
+
+    private static void warmupJit() {
+        try {
+            for (int i = 0; i < 100; i++) {
+                isSimuKraftLoaded();
+                findPlayerCityHandle.invokeExact((ServerLevel) null, (UUID) null);
+                findCitizenHandle.invokeExact((ServerLevel) null, (UUID) null);
+                hasPermissionHandle.invokeExact((ServerLevel) null, (UUID) null, (UUID) null, citizenPermissionLevel);
+                getCityBalanceHandle.invokeExact((ServerLevel) null, (UUID) null);
+                findCitizenEntityHandle.invokeExact((ServerLevel) null, (UUID) null);
+                getAllCitiesHandle.invokeExact((ServerLevel) null);
+                listCitizensByCityHandle.invokeExact((ServerLevel) null, (UUID) null);
+            }
+            SimUKraftExtra.LOGGER.debug("SimuKraftCompat JIT warmup completed");
+        } catch (Throwable ignored) {
+        }
     }
 
     public static boolean isSimuKraftLoaded() {
@@ -1109,7 +1132,12 @@ public class SimuKraftCompat {
             UUID uuid = (UUID) citizenDataUuidHandle.invokeExact(citizenData);
             String name = (String) citizenDataNameHandle.invokeExact(citizenData);
             Object jobTypeObj = (Object) citizenDataJobTypeHandle.invokeExact(citizenData);
-            String jobType = jobTypeObj != null ? jobTypeObj.toString() : "UNEMPLOYED";
+            String jobType;
+            if (jobTypeObj != null) {
+                jobType = jobTypeToStringCache.computeIfAbsent(jobTypeObj, Object::toString);
+            } else {
+                jobType = "UNEMPLOYED";
+            }
             String jobId;
             try {
                 jobId = (String) citizenDataJobIdHandle.invokeExact(citizenData);
@@ -2714,6 +2742,10 @@ public class SimuKraftCompat {
     public static void markMaterialCacheDirty(ServerLevel level, BlockPos buildBoxPos) {
         init();
         if (!simuKraftLoaded || level == null || buildBoxPos == null) return;
+
+        // 立即清空我们自己的材料缓存，确保下次 calculateRemainingMaterials 重新计算
+        materialCache.remove(buildBoxPos);
+
         try {
             // 遍历 LEVEL_RUNTIMES 找到对应 TaskRuntime
             if (builderConstructionServiceLevelRuntimesField == null) return;
