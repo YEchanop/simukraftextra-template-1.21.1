@@ -68,12 +68,17 @@ public class SimuKraftCompat {
     private static void warmupJit() {
         try {
             // 预热高频静态方法（传 null 让方法提前返回，不产生副作用）
+            // 预热 100 次足以触发 JIT C2 编译
             for (int i = 0; i < 100; i++) {
+                isSimuKraftLoaded();
                 CityService.findPlayerCity(null, null);
                 CitizenService.findCitizen(null, null);
                 CityService.allCities(null);
                 CitizenService.listCitizensByCity(null, null);
                 EconomyService.getCityBalance(null, null);
+                hasPermission(null, null, null, "MAYOR");
+                findCitizenEntity(null, null);
+                getCityBalance(null, null);
             }
         } catch (Exception ignored) {
             // 预热时抛异常是正常的（参数为 null），忽略即可
