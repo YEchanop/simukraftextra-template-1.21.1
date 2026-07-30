@@ -962,9 +962,9 @@ public class SimuKraftCompat {
     private static Map<Item, Integer> calculateRemainingMaterials(BlockPos buildBoxPos, BuildingTaskData taskObj,
                                                                      int currentBlockIndex, Set<Item> shopItems,
                                                                      long gameTime) {
-        long tStart = System.nanoTime();
         Map<Item, Integer> result = new HashMap<>();
         try {
+            // 先加载结构（获取 totalBlocks 用于缓存验证，第二次进世界时同一位置可能换了建筑）
             Optional<BuildingStructure> structureOpt = BuildingStructureService.loadStructure(taskObj);
             if (structureOpt.isEmpty()) {
                 SimUKraftExtra.LOGGER.debug("[BuilderSupply] 无法加载建筑结构: {}", taskObj.buildingFileName());
@@ -974,13 +974,12 @@ public class SimuKraftCompat {
             List<BuildingBlockData> blocks = BuildingStructureService.resolvePlacedBlocks(
                     structure, taskObj.origin(), taskObj.rotationDegrees());
 
-            if (blocks == null || blocks.isEmpty()) {
-                return result;
-            }
+            if (blocks == null || blocks.isEmpty()) return result;
 
             int totalBlocks = blocks.size();
             int safeIndex = Math.max(0, Math.min(currentBlockIndex, totalBlocks));
 
+            // 用 totalBlocks + TTL 双重验证缓存（totalBlocks 不同说明建筑换了）
             CachedMaterialData cached = materialCache.get(buildBoxPos);
             boolean cacheValid = cached != null
                     && cached.totalBlocks == totalBlocks
@@ -1001,13 +1000,9 @@ public class SimuKraftCompat {
 
                 materialCache.put(buildBoxPos, new CachedMaterialData(
                         new HashMap<>(totalMaterials), totalBlocks, gameTime));
-
-                int totalMatCount = 0;
-                for (int c : totalMaterials.values()) totalMatCount += c;
-                SimUKraftExtra.LOGGER.info("[BuilderSupply] 建筑{}材料需求已缓存: 总{}方块, 共{}种{}个材料",
-                        buildBoxPos, totalBlocks, totalMaterials.size(), totalMatCount);
             }
 
+            // 建筑还没开始：直接返回
             if (safeIndex <= 0) {
                 result.putAll(totalMaterials);
                 return result;
@@ -1025,15 +1020,6 @@ public class SimuKraftCompat {
 
         } catch (Exception e) {
             SimUKraftExtra.LOGGER.warn("[BuilderSupply] 计算材料需求失败: {}", e.toString());
-        }
-        long tElapsed = System.nanoTime() - tStart;
-        if (tElapsed > 10_000_000) {
-            SimUKraftExtra.LOGGER.info("[BuilderSupply-Timing] 计算材料需求(建筑{}): {}ms, 缓存命中: {}, 进度: {}/{}, 结果{}种",
-                    buildBoxPos, tElapsed / 1_000_000,
-                    materialCache.get(buildBoxPos) != null,
-                    currentBlockIndex,
-                    materialCache.get(buildBoxPos) != null ? materialCache.get(buildBoxPos).totalBlocks : "?",
-                    result.size());
         }
         return result;
     }
