@@ -134,7 +134,6 @@ public class SimuKraftCompat {
             for (CityData city : cities) {
                 result.add(city.cityId());
             }
-            SimUKraftExtra.LOGGER.debug("[BuilderSupply] getAllCityIds: found {} cities", result.size());
         } catch (Exception e) {
             SimUKraftExtra.LOGGER.warn("getAllCityIds failed: {}", e.getMessage());
         }
@@ -189,21 +188,10 @@ public class SimuKraftCompat {
         List<CitizenInfo> result = new ArrayList<>();
         try {
             List<CitizenData> citizenDataList = CitizenService.listCitizensByCity(level, cityId);
-            SimUKraftExtra.LOGGER.debug("listCitizensByCity: cityId={}, citizen count={}", cityId, citizenDataList.size());
             for (CitizenData citizenData : citizenDataList) {
-                try {
-                    if (citizenData.dead()) {
-                        SimUKraftExtra.LOGGER.debug("Citizen is dead, skipping");
-                        continue;
-                    }
-                    CitizenInfo info = extractCitizenInfo(citizenData, level);
-                    if (info != null) {
-                        result.add(info);
-                        SimUKraftExtra.LOGGER.debug("Added citizen: {}", info.name());
-                    }
-                } catch (Exception e) {
-                    SimUKraftExtra.LOGGER.warn("Failed to process citizen: {}", e.getMessage());
-                }
+                if (citizenData.dead()) continue;
+                CitizenInfo info = extractCitizenInfo(citizenData, level);
+                if (info != null) result.add(info);
             }
         } catch (Exception e) {
             SimUKraftExtra.LOGGER.warn("Failed to list citizens by city: {}", e.getMessage());
@@ -254,9 +242,7 @@ public class SimuKraftCompat {
                 skillLevel = snapshot.level();
                 xp = snapshot.xp();
                 maxLevel = snapshot.maxLevel();
-            } catch (Exception e) {
-                SimUKraftExtra.LOGGER.debug("Failed to extract citizen level: {}", e.getMessage());
-            }
+            } catch (Exception ignored) { }
 
             UUID homeId = citizenData.homeId();
             UUID workplaceId = citizenData.workplaceId();
@@ -269,9 +255,7 @@ public class SimuKraftCompat {
                     if (poi != null) {
                         homeInfo = formatPoiInfo(poi.type().toString(), poi.pos().toString());
                     }
-                } catch (Exception e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract home info: {}", e.getMessage());
-                }
+                } catch (Exception ignored) { }
             }
 
             String workplaceInfo = "";
@@ -282,9 +266,7 @@ public class SimuKraftCompat {
                     if (poi != null) {
                         workplaceInfo = formatPoiInfo(poi.type().toString(), poi.pos().toString());
                     }
-                } catch (Exception e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract workplace info: {}", e.getMessage());
-                }
+                } catch (Exception ignored) { }
             }
 
             if (workplacePos != null) {
@@ -297,9 +279,7 @@ public class SimuKraftCompat {
                             jobName = definition.jobName();
                         }
                     }
-                } catch (Exception e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract job name: {}", e.getMessage());
-                }
+                } catch (Exception ignored) { }
             }
 
             int bedCount = 0;
@@ -314,9 +294,7 @@ public class SimuKraftCompat {
                                 .sum();
                         unitCount = buildingRecord.unitInstances().size();
                     }
-                } catch (Exception e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract housing info: {}", e.getMessage());
-                }
+                } catch (Exception ignored) { }
             }
 
             boolean pregnant = citizenData.pregnant();
