@@ -916,12 +916,12 @@ public class SimuKraftCompat {
             return Optional.empty();
         }
         try {
-            Object optionalCity = findPlayerCityHandle.invoke(level, playerId);
+            Object optionalCity = (Object) findPlayerCityHandle.invokeExact(level, playerId);
             Optional<?> opt = (Optional<?>) optionalCity;
             if (opt.isPresent()) {
                 Object cityData = opt.get();
-                UUID cityId = (UUID) cityDataCityIdHandle.invoke(cityData);
-                String cityName = (String) cityDataCityNameHandle.invoke(cityData);
+                UUID cityId = (UUID) cityDataCityIdHandle.invokeExact(cityData);
+                String cityName = (String) cityDataCityNameHandle.invokeExact(cityData);
                 return Optional.of(new CityInfo(cityId, cityName));
             }
         } catch (Throwable e) {
@@ -936,12 +936,12 @@ public class SimuKraftCompat {
             return Optional.empty();
         }
         try {
-            Object optionalCity = findCityHandle.invoke(level, cityId);
+            Object optionalCity = (Object) findCityHandle.invokeExact(level, cityId);
             Optional<?> opt = (Optional<?>) optionalCity;
             if (opt.isPresent()) {
                 Object cityData = opt.get();
-                UUID cId = (UUID) cityDataCityIdHandle.invoke(cityData);
-                String cName = (String) cityDataCityNameHandle.invoke(cityData);
+                UUID cId = (UUID) cityDataCityIdHandle.invokeExact(cityData);
+                String cName = (String) cityDataCityNameHandle.invokeExact(cityData);
                 return Optional.of(new CityInfo(cId, cName));
             }
         } catch (Throwable e) {
@@ -959,9 +959,9 @@ public class SimuKraftCompat {
             try {
                 Object raw;
                 if (getAllCitiesMethod.getParameterCount() == 0) {
-                    raw = getAllCitiesHandle.invoke();
+                    raw = (Object) getAllCitiesHandle.invokeExact();
                 } else {
-                    raw = getAllCitiesHandle.invoke(level);
+                    raw = (Object) getAllCitiesHandle.invokeExact(level);
                 }
                 if (raw instanceof Collection<?> coll) {
                     for (Object o : coll) {
@@ -969,7 +969,7 @@ public class SimuKraftCompat {
                             if (o instanceof UUID) {
                                 result.add((UUID) o);
                             } else if (cityDataClass != null && cityDataClass.isInstance(o)) {
-                                UUID cid = (UUID) cityDataCityIdHandle.invoke(o);
+                                UUID cid = (UUID) cityDataCityIdHandle.invokeExact(o);
                                 if (cid != null) result.add(cid);
                             }
                         } catch (Throwable ignored) {}
@@ -991,11 +991,11 @@ public class SimuKraftCompat {
             return Optional.empty();
         }
         try {
-            Object optionalCity = findCityHandle.invoke(level, cityId);
+            Object optionalCity = (Object) findCityHandle.invokeExact(level, cityId);
             Optional<?> opt = (Optional<?>) optionalCity;
             if (opt.isPresent()) {
                 Object cityData = opt.get();
-                Object ownerId = cityDataOwnerIdHandle.invoke(cityData);
+                Object ownerId = (Object) cityDataOwnerIdHandle.invokeExact(cityData);
                 if (ownerId instanceof UUID) {
                     return Optional.of((UUID) ownerId);
                 }
@@ -1019,7 +1019,7 @@ public class SimuKraftCompat {
                     throw new RuntimeException(e);
                 }
             });
-            return (Boolean) hasPermissionHandle.invoke(level, cityId, playerId, required);
+            return (boolean) hasPermissionHandle.invokeExact(level, cityId, playerId, required);
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.warn("Failed to check permission: {}", e.getMessage());
             return false;
@@ -1032,13 +1032,13 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            if (citizenPermissionLevel != null && (Boolean) hasPermissionHandle.invoke(level, cityId, playerId, citizenPermissionLevel)) {
+            if (citizenPermissionLevel != null && (boolean) hasPermissionHandle.invokeExact(level, cityId, playerId, citizenPermissionLevel)) {
                 return true;
             }
-            if (officialPermissionLevel != null && (Boolean) hasPermissionHandle.invoke(level, cityId, playerId, officialPermissionLevel)) {
+            if (officialPermissionLevel != null && (boolean) hasPermissionHandle.invokeExact(level, cityId, playerId, officialPermissionLevel)) {
                 return true;
             }
-            if (mayorPermissionLevel != null && (Boolean) hasPermissionHandle.invoke(level, cityId, playerId, mayorPermissionLevel)) {
+            if (mayorPermissionLevel != null && (boolean) hasPermissionHandle.invokeExact(level, cityId, playerId, mayorPermissionLevel)) {
                 return true;
             }
             return false;
@@ -1055,22 +1055,18 @@ public class SimuKraftCompat {
         }
         List<CitizenInfo> result = new ArrayList<>();
         try {
-            List<?> citizenDataList = (List<?>) listCitizensByCityHandle.invoke(level, cityId);
+            List<?> citizenDataList = (List<?>) listCitizensByCityHandle.invokeExact(level, cityId);
             SimUKraftExtra.LOGGER.debug("listCitizensByCity: cityId={}, citizen count={}", cityId, citizenDataList.size());
             for (Object citizenData : citizenDataList) {
                 try {
-                    boolean isDead = (Boolean) citizenDataDeadHandle.invoke(citizenData);
+                    boolean isDead = (boolean) citizenDataDeadHandle.invokeExact(citizenData);
                     if (isDead) {
-                        SimUKraftExtra.LOGGER.debug("Citizen is dead, skipping");
                         continue;
                     }
 
                     CitizenInfo info = extractCitizenInfo(citizenData, level);
                     if (info != null) {
                         result.add(info);
-                        SimUKraftExtra.LOGGER.debug("Added citizen: {}", info.name());
-                    } else {
-                        SimUKraftExtra.LOGGER.debug("extractCitizenInfo returned null");
                     }
                 } catch (Throwable e) {
                     SimUKraftExtra.LOGGER.warn("Failed to process citizen: {}", e.getMessage());
@@ -1089,11 +1085,11 @@ public class SimuKraftCompat {
             return Optional.empty();
         }
         try {
-            Object optionalCitizen = findCitizenHandle.invoke(level, citizenId);
+            Object optionalCitizen = (Object) findCitizenHandle.invokeExact(level, citizenId);
             Optional<?> opt = (Optional<?>) optionalCitizen;
             if (opt.isPresent()) {
                 Object citizenData = opt.get();
-                boolean isDead = (Boolean) citizenDataDeadHandle.invoke(citizenData);
+                boolean isDead = (boolean) citizenDataDeadHandle.invokeExact(citizenData);
                 if (isDead) {
                     return Optional.empty();
                 }
@@ -1110,77 +1106,74 @@ public class SimuKraftCompat {
 
     private static CitizenInfo extractCitizenInfo(Object citizenData, ServerLevel level) {
         try {
-            UUID uuid = (UUID) citizenDataUuidHandle.invoke(citizenData);
-            String name = (String) citizenDataNameHandle.invoke(citizenData);
-            Object jobTypeObj = citizenDataJobTypeHandle.invoke(citizenData);
+            UUID uuid = (UUID) citizenDataUuidHandle.invokeExact(citizenData);
+            String name = (String) citizenDataNameHandle.invokeExact(citizenData);
+            Object jobTypeObj = (Object) citizenDataJobTypeHandle.invokeExact(citizenData);
             String jobType = jobTypeObj != null ? jobTypeObj.toString() : "UNEMPLOYED";
             String jobId;
             try {
-                jobId = (String) citizenDataJobIdHandle.invoke(citizenData);
+                jobId = (String) citizenDataJobIdHandle.invokeExact(citizenData);
             } catch (Throwable e) {
                 jobId = jobType;
             }
-            double health = (Double) citizenDataHealthHandle.invoke(citizenData);
-            double happiness = (Double) citizenDataHappinessHandle.invoke(citizenData);
-            String workStatus = (String) citizenDataWorkStatusHandle.invoke(citizenData);
-            UUID cityId = (UUID) citizenDataCityIdHandle.invoke(citizenData);
-            String gender = (String) citizenDataGenderHandle.invoke(citizenData);
-            int age = (Integer) citizenDataAgeHandle.invoke(citizenData);
-            int lifespan = (Integer) citizenDataLifespanHandle.invoke(citizenData);
+            double health = (double) citizenDataHealthHandle.invokeExact(citizenData);
+            double happiness = (double) citizenDataHappinessHandle.invokeExact(citizenData);
+            String workStatus = (String) citizenDataWorkStatusHandle.invokeExact(citizenData);
+            UUID cityId = (UUID) citizenDataCityIdHandle.invokeExact(citizenData);
+            String gender = (String) citizenDataGenderHandle.invokeExact(citizenData);
+            int age = (int) citizenDataAgeHandle.invokeExact(citizenData);
+            int lifespan = (int) citizenDataLifespanHandle.invokeExact(citizenData);
             
             int skillLevel = 1;
             int xp = 0;
             int maxLevel = 50;
             try {
-                Object snapshot = levelServiceSnapshotHandle.invoke(citizenData, jobTypeObj);
-                skillLevel = (Integer) skillSnapshotLevelHandle.invoke(snapshot);
-                xp = (Integer) skillSnapshotXpHandle.invoke(snapshot);
-                maxLevel = (Integer) skillSnapshotMaxLevelHandle.invoke(snapshot);
+                Object snapshot = (Object) levelServiceSnapshotHandle.invokeExact(citizenData, jobTypeObj);
+                skillLevel = (int) skillSnapshotLevelHandle.invokeExact(snapshot);
+                xp = (int) skillSnapshotXpHandle.invokeExact(snapshot);
+                maxLevel = (int) skillSnapshotMaxLevelHandle.invokeExact(snapshot);
             } catch (Throwable e) {
                 SimUKraftExtra.LOGGER.debug("Failed to extract citizen level: {}", e.getMessage());
             }
             
-            UUID homeId = (UUID) citizenDataHomeIdHandle.invoke(citizenData);
-            UUID workplaceId = (UUID) citizenDataWorkplaceIdHandle.invoke(citizenData);
-            Object workplacePos = citizenDataWorkplacePosHandle.invoke(citizenData);
+            UUID homeId = (UUID) citizenDataHomeIdHandle.invokeExact(citizenData);
+            UUID workplaceId = (UUID) citizenDataWorkplaceIdHandle.invokeExact(citizenData);
+            Object workplacePos = (Object) citizenDataWorkplacePosHandle.invokeExact(citizenData);
             
             String homeInfo = "";
-            if (homeId != null) {
-                try {
-                    Object poi = cityPoiLookupHandle.invoke(homeId);
-                    if (poi != null) {
-                        Object type = cityPoiTypeHandle.invoke(poi);
-                        Object pos = cityPoiPosHandle.invoke(poi);
-                        homeInfo = formatPoiInfo(type.toString(), pos.toString());
-                    }
-                } catch (Throwable e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract home info: {}", e.getMessage());
-                }
-            }
-            
             String workplaceInfo = "";
-            String jobName = "";
-            if (workplaceId != null) {
+            if ((homeId != null || workplaceId != null) && cityPoiLookupHandle != null) {
                 try {
-                    Object poi = cityPoiLookupHandle.invoke(workplaceId);
-                    if (poi != null) {
-                        Object type = cityPoiTypeHandle.invoke(poi);
-                        Object pos = cityPoiPosHandle.invoke(poi);
-                        workplaceInfo = formatPoiInfo(type.toString(), pos.toString());
+                    if (homeId != null) {
+                        Object poi = (Object) cityPoiLookupHandle.invokeExact(homeId);
+                        if (poi != null) {
+                            Object type = (Object) cityPoiTypeHandle.invokeExact(poi);
+                            Object pos = (Object) cityPoiPosHandle.invokeExact(poi);
+                            homeInfo = formatPoiInfo(type.toString(), pos.toString());
+                        }
+                    }
+                    if (workplaceId != null) {
+                        Object poi = (Object) cityPoiLookupHandle.invokeExact(workplaceId);
+                        if (poi != null) {
+                            Object type = (Object) cityPoiTypeHandle.invokeExact(poi);
+                            Object pos = (Object) cityPoiPosHandle.invokeExact(poi);
+                            workplaceInfo = formatPoiInfo(type.toString(), pos.toString());
+                        }
                     }
                 } catch (Throwable e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract workplace info: {}", e.getMessage());
+                    SimUKraftExtra.LOGGER.debug("Failed to extract poi info: {}", e.getMessage());
                 }
             }
             
+            String jobName = "";
             if (industrialControlBoxResolveBuildingMethod != null && industrialDefinitionLoaderLoadMethod != null && workplacePos != null) {
                 try {
-                    Object building = industrialControlBoxResolveBuildingHandle.invoke(level, workplacePos);
+                    Object building = (Object) industrialControlBoxResolveBuildingHandle.invokeExact(level, workplacePos);
                     if (building != null) {
-                        Object loadResult = industrialDefinitionLoaderLoadHandle.invoke(building);
-                        Object definition = loadResultDefinitionHandle != null ? loadResultDefinitionHandle.invoke(loadResult) : null;
+                        Object loadResult = (Object) industrialDefinitionLoaderLoadHandle.invokeExact(building);
+                        Object definition = loadResultDefinitionHandle != null ? (Object) loadResultDefinitionHandle.invokeExact(loadResult) : null;
                         if (definition != null) {
-                            jobName = (String) industrialDefinitionJobNameHandle.invoke(definition);
+                            jobName = (String) industrialDefinitionJobNameHandle.invokeExact(definition);
                         }
                     }
                 } catch (Throwable e) {
@@ -1192,12 +1185,12 @@ public class SimuKraftCompat {
             int unitCount = 0;
             if (placedBuildingServiceGetMethod != null && homeId != null) {
                 try {
-                    Object optionalBuilding = placedBuildingServiceGetHandle.invoke(level, homeId);
+                    Object optionalBuilding = (Object) placedBuildingServiceGetHandle.invokeExact(level, homeId);
                     Optional<?> opt = (Optional<?>) optionalBuilding;
                     if (opt.isPresent()) {
                         Object buildingRecord = opt.get();
-                        bedCount = (Integer) placedBuildingRecordBedCountHandle.invoke(buildingRecord);
-                        unitCount = (Integer) placedBuildingRecordUnitCountHandle.invoke(buildingRecord);
+                        bedCount = (int) placedBuildingRecordBedCountHandle.invokeExact(buildingRecord);
+                        unitCount = (int) placedBuildingRecordUnitCountHandle.invokeExact(buildingRecord);
                     }
                 } catch (Throwable e) {
                     SimUKraftExtra.LOGGER.debug("Failed to extract housing info: {}", e.getMessage());
@@ -1206,75 +1199,57 @@ public class SimuKraftCompat {
             
             boolean pregnant = false;
             int pregnancyDays = 0;
-            if (citizenDataPregnantMethod != null) {
-                try {
-                    pregnant = (Boolean) citizenDataPregnantHandle.invoke(citizenData);
-                } catch (Throwable e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract pregnant info: {}", e.getMessage());
-                }
-            }
-            if (citizenDataPregnancyDaysMethod != null && pregnant) {
-                try {
-                    pregnancyDays = (Integer) citizenDataPregnancyDaysHandle.invoke(citizenData);
-                } catch (Throwable e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract pregnancy days: {}", e.getMessage());
-                }
-            }
-            
             boolean married = false;
             String spouseName = "";
-            if (citizenDataMarriedMethod != null) {
+            if (citizenDataPregnantMethod != null || citizenDataMarriedMethod != null) {
                 try {
-                    married = (Boolean) citizenDataMarriedHandle.invoke(citizenData);
-                } catch (Throwable e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract married info: {}", e.getMessage());
-                }
-            }
-            if (married && citizenDataSpouseNameMethod != null) {
-                try {
-                    Object result = citizenDataSpouseNameHandle.invoke(citizenData);
-                    if (result != null) {
-                        spouseName = result.toString();
+                    if (citizenDataPregnantMethod != null) {
+                        pregnant = (boolean) citizenDataPregnantHandle.invokeExact(citizenData);
                     }
-                } catch (Throwable e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract spouse name: {}", e.getMessage());
-                }
-            }
-            if (married && spouseName.isEmpty() && citizenDataSpouseIdMethod != null) {
-                try {
-                    UUID spouseId = (UUID) citizenDataSpouseIdHandle.invoke(citizenData);
-                    if (spouseId != null) {
-                        Object spouseData = findCitizenHandle.invoke(level, spouseId);
-                        if (spouseData != null) {
-                            spouseName = (String) citizenDataNameHandle.invoke(spouseData);
+                    if (citizenDataPregnancyDaysMethod != null && pregnant) {
+                        pregnancyDays = (int) citizenDataPregnancyDaysHandle.invokeExact(citizenData);
+                    }
+                    if (citizenDataMarriedMethod != null) {
+                        married = (boolean) citizenDataMarriedHandle.invokeExact(citizenData);
+                    }
+                    if (married && citizenDataSpouseNameMethod != null) {
+                        Object result = (Object) citizenDataSpouseNameHandle.invokeExact(citizenData);
+                        if (result != null) {
+                            spouseName = result.toString();
+                        }
+                    }
+                    if (married && spouseName.isEmpty() && citizenDataSpouseIdMethod != null) {
+                        UUID spouseId = (UUID) citizenDataSpouseIdHandle.invokeExact(citizenData);
+                        if (spouseId != null) {
+                            Object spouseData = (Object) findCitizenHandle.invokeExact(level, spouseId);
+                            if (spouseData != null) {
+                                spouseName = (String) citizenDataNameHandle.invokeExact(spouseData);
+                            }
                         }
                     }
                 } catch (Throwable e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract spouse name via id: {}", e.getMessage());
+                    SimUKraftExtra.LOGGER.debug("Failed to extract family status: {}", e.getMessage());
                 }
             }
             
             String familyName = "";
-            if (citizenDataFamilyNameMethod != null) {
-                try {
-                    Object result = citizenDataFamilyNameHandle.invoke(citizenData);
-                    if (result != null) {
-                        familyName = result.toString();
-                    }
-                } catch (Throwable e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract family name: {}", e.getMessage());
-                }
-            }
-            
             String clanName = "";
-            if (citizenDataClanNameMethod != null) {
+            if (citizenDataFamilyNameMethod != null || citizenDataClanNameMethod != null) {
                 try {
-                    Object result = citizenDataClanNameHandle.invoke(citizenData);
-                    if (result != null) {
-                        clanName = result.toString();
+                    if (citizenDataFamilyNameMethod != null) {
+                        Object result = (Object) citizenDataFamilyNameHandle.invokeExact(citizenData);
+                        if (result != null) {
+                            familyName = result.toString();
+                        }
+                    }
+                    if (citizenDataClanNameMethod != null) {
+                        Object result = (Object) citizenDataClanNameHandle.invokeExact(citizenData);
+                        if (result != null) {
+                            clanName = result.toString();
+                        }
                     }
                 } catch (Throwable e) {
-                    SimUKraftExtra.LOGGER.debug("Failed to extract clan name: {}", e.getMessage());
+                    SimUKraftExtra.LOGGER.debug("Failed to extract family/clan name: {}", e.getMessage());
                 }
             }
             
@@ -1292,7 +1267,7 @@ public class SimuKraftCompat {
             return null;
         }
         try {
-            Object entity = findCitizenEntityHandle.invoke(level, citizenId);
+            Object entity = (Object) findCitizenEntityHandle.invokeExact(level, citizenId);
             if (entity instanceof Mob mob) {
                 return mob;
             }
@@ -1308,7 +1283,7 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            return (Boolean) teleportCitizenHandle.invoke(level, citizenId, target);
+            return (boolean) teleportCitizenHandle.invokeExact(level, citizenId, target);
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.warn("Failed to teleport citizen: {}", e.getMessage());
             return false;
@@ -1321,14 +1296,14 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            Object optionalCitizen = findCitizenHandle.invoke(level, citizenId);
+            Object optionalCitizen = (Object) findCitizenHandle.invokeExact(level, citizenId);
             Optional<?> opt = (Optional<?>) optionalCitizen;
             if (opt.isPresent()) {
                 Object citizenData = opt.get();
                 boolean renamed = false;
                 if (citizenDataSetNameMethod != null) {
                     try {
-                        citizenDataSetNameHandle.invoke(citizenData, newName);
+                        citizenDataSetNameHandle.invokeExact(citizenData, newName);
                         renamed = true;
                     } catch (Throwable e) {
                         SimUKraftExtra.LOGGER.warn("Failed to rename citizen via setName: {}", e.getMessage());
@@ -1347,7 +1322,7 @@ public class SimuKraftCompat {
                 
                 if (renamed && citizenManagerSaveCitizenNowMethod != null) {
                     try {
-                        citizenManagerSaveCitizenNowHandle.invoke(citizenId);
+                        citizenManagerSaveCitizenNowHandle.invokeExact(citizenId);
                     } catch (Throwable e) {
                         SimUKraftExtra.LOGGER.warn("Failed to save citizen after rename: {}", e.getMessage());
                     }
@@ -1367,7 +1342,7 @@ public class SimuKraftCompat {
             return mob.getHealth();
         }
         try {
-            return (Double) getHungerValueHandle.invoke(mob);
+            return (double) getHungerValueHandle.invokeExact(mob);
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.warn("Failed to get hunger value: {}", e.getMessage());
             return mob.getHealth();
@@ -1381,8 +1356,8 @@ public class SimuKraftCompat {
             return;
         }
         try {
-            setHungerHandle.invoke(mob, hunger);
-            syncEntityHandle.invoke(level, mob);
+            setHungerHandle.invokeExact(mob, hunger);
+            syncEntityHandle.invokeExact(level, mob);
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.warn("Failed to set hunger and sync: {}", e.getMessage());
             mob.setHealth((float) Math.min(hunger, mob.getMaxHealth()));
@@ -1439,7 +1414,7 @@ public class SimuKraftCompat {
             return 0.0;
         }
         try {
-            return (Double) getCityBalanceHandle.invoke(level, cityId);
+            return (double) getCityBalanceHandle.invokeExact(level, cityId);
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.warn("Failed to get city balance: {}", e.getMessage());
             return 0.0;
@@ -1452,7 +1427,7 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            return (Boolean) withdrawCityFundsHandle.invoke(level, cityId, actor, amount, reason);
+            return (boolean) withdrawCityFundsHandle.invokeExact(level, cityId, actor, amount, reason);
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.warn("Failed to withdraw city funds: {}", e.getMessage());
             return false;
@@ -1465,7 +1440,7 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            return (Boolean) depositCityFundsHandle.invoke(level, cityId, actor, amount, reason);
+            return (boolean) depositCityFundsHandle.invokeExact(level, cityId, actor, amount, reason);
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.warn("Failed to deposit city funds: {}", e.getMessage());
             return false;
@@ -1497,11 +1472,11 @@ public class SimuKraftCompat {
             return Optional.empty();
         }
         try {
-            Object optionalBuilding = placedBuildingServiceGetHandle.invoke(level, buildingId);
+            Object optionalBuilding = (Object) placedBuildingServiceGetHandle.invokeExact(level, buildingId);
             Optional<?> opt = (Optional<?>) optionalBuilding;
             if (opt.isPresent()) {
                 Object buildingRecord = opt.get();
-                String category = (String) placedBuildingRecordCategoryHandle.invoke(buildingRecord);
+                String category = (String) placedBuildingRecordCategoryHandle.invokeExact(buildingRecord);
                 return Optional.ofNullable(category);
             }
         } catch (Throwable e) {
@@ -1516,15 +1491,15 @@ public class SimuKraftCompat {
             return Optional.empty();
         }
         try {
-            Object optionalBuilding = placedBuildingServiceGetHandle.invoke(level, buildingId);
+            Object optionalBuilding = (Object) placedBuildingServiceGetHandle.invokeExact(level, buildingId);
             Optional<?> opt = (Optional<?>) optionalBuilding;
             if (opt.isPresent()) {
                 Object buildingRecord = opt.get();
-                UUID bId = (UUID) placedBuildingRecordBuildingIdHandle.invoke(buildingRecord);
-                UUID cId = (UUID) placedBuildingRecordCityIdHandle.invoke(buildingRecord);
-                String category = (String) placedBuildingRecordCategoryHandle.invoke(buildingRecord);
-                int bedCount = (Integer) placedBuildingRecordBedCountHandle.invoke(buildingRecord);
-                int unitCount = (Integer) placedBuildingRecordUnitCountHandle.invoke(buildingRecord);
+                UUID bId = (UUID) placedBuildingRecordBuildingIdHandle.invokeExact(buildingRecord);
+                UUID cId = (UUID) placedBuildingRecordCityIdHandle.invokeExact(buildingRecord);
+                String category = (String) placedBuildingRecordCategoryHandle.invokeExact(buildingRecord);
+                int bedCount = (int) placedBuildingRecordBedCountHandle.invokeExact(buildingRecord);
+                int unitCount = (int) placedBuildingRecordUnitCountHandle.invokeExact(buildingRecord);
                 return Optional.of(new BuildingInfo(bId, cId, category, bedCount, unitCount));
             }
         } catch (Throwable e) {
@@ -1554,7 +1529,7 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            Object result = employmentServiceFireHandle.invoke(level, citizenId, null, null, null, "citizen_manage_dismiss");
+            Object result = (Object) employmentServiceFireHandle.invokeExact(level, citizenId, null, null, null, "citizen_manage_dismiss");
             if (result instanceof Optional<?> opt) {
                 return opt.isPresent();
             }
@@ -1571,8 +1546,8 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            Object citizenManager = citizenManagerGetHandle.invoke(level);
-            citizenManagerRemoveCitizenHandle.invoke(citizenManager, citizenId);
+            Object citizenManager = (Object) citizenManagerGetHandle.invokeExact(level);
+            citizenManagerRemoveCitizenHandle.invokeExact(citizenManager, citizenId);
             return true;
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.warn("Failed to exile citizen: {}", e.getMessage());
@@ -1586,18 +1561,18 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            Object citizenManager = citizenManagerGetHandle.invoke(level);
+            Object citizenManager = (Object) citizenManagerGetHandle.invokeExact(level);
             if (citizenManagerReviveCitizenMethod != null) {
-                citizenManagerReviveCitizenHandle.invoke(citizenManager, citizenId);
+                citizenManagerReviveCitizenHandle.invokeExact(citizenManager, citizenId);
                 return true;
             }
-            Object optionalCitizen = findCitizenHandle.invoke(level, citizenId);
+            Object optionalCitizen = (Object) findCitizenHandle.invokeExact(level, citizenId);
             Optional<?> opt = (Optional<?>) optionalCitizen;
             if (opt.isPresent()) {
                 Object citizenData = opt.get();
                 if (citizenDataSetDeadMethod != null) {
                     try {
-                        citizenDataSetDeadHandle.invoke(citizenData, false);
+                        citizenDataSetDeadHandle.invokeExact(citizenData, false);
                         return true;
                     } catch (Throwable e) {
                         SimUKraftExtra.LOGGER.warn("Failed to revive citizen via setDead: {}", e.getMessage());
@@ -1624,11 +1599,11 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            Object optionalCitizen = findCitizenHandle.invoke(level, citizenId);
+            Object optionalCitizen = (Object) findCitizenHandle.invokeExact(level, citizenId);
             Optional<?> opt = (Optional<?>) optionalCitizen;
             if (opt.isPresent()) {
                 Object citizenData = opt.get();
-                citizenDataSetCityIdHandle.invoke(citizenData, cityId);
+                citizenDataSetCityIdHandle.invokeExact(citizenData, cityId);
                 return true;
             }
         } catch (Throwable e) {
@@ -1643,11 +1618,11 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            Object optionalCitizen = findCitizenHandle.invoke(level, citizenId);
+            Object optionalCitizen = (Object) findCitizenHandle.invokeExact(level, citizenId);
             Optional<?> opt = (Optional<?>) optionalCitizen;
             if (opt.isPresent()) {
                 Object citizenData = opt.get();
-                citizenDataSetNameHandle.invoke(citizenData, name);
+                citizenDataSetNameHandle.invokeExact(citizenData, name);
                 return true;
             }
         } catch (Throwable e) {
@@ -1662,11 +1637,11 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            Object optionalCitizen = findCitizenHandle.invoke(level, citizenId);
+            Object optionalCitizen = (Object) findCitizenHandle.invokeExact(level, citizenId);
             Optional<?> opt = (Optional<?>) optionalCitizen;
             if (opt.isPresent()) {
                 Object citizenData = opt.get();
-                citizenDataSetAgeHandle.invoke(citizenData, age);
+                citizenDataSetAgeHandle.invokeExact(citizenData, age);
                 return true;
             }
         } catch (Throwable e) {
@@ -1681,11 +1656,11 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            Object optionalCitizen = findCitizenHandle.invoke(level, citizenId);
+            Object optionalCitizen = (Object) findCitizenHandle.invokeExact(level, citizenId);
             Optional<?> opt = (Optional<?>) optionalCitizen;
             if (opt.isPresent()) {
                 Object citizenData = opt.get();
-                citizenDataSetGenderHandle.invoke(citizenData, gender);
+                citizenDataSetGenderHandle.invokeExact(citizenData, gender);
                 return true;
             }
         } catch (Throwable e) {
@@ -1700,11 +1675,11 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            Object optionalCitizen = findCitizenHandle.invoke(level, citizenId);
+            Object optionalCitizen = (Object) findCitizenHandle.invokeExact(level, citizenId);
             Optional<?> opt = (Optional<?>) optionalCitizen;
             if (opt.isPresent()) {
                 Object citizenData = opt.get();
-                citizenDataSetSkinPathHandle.invoke(citizenData, skinPath);
+                citizenDataSetSkinPathHandle.invokeExact(citizenData, skinPath);
                 return true;
             }
         } catch (Throwable e) {
@@ -1719,11 +1694,11 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            Object optionalCitizen = findCitizenHandle.invoke(level, citizenId);
+            Object optionalCitizen = (Object) findCitizenHandle.invokeExact(level, citizenId);
             Optional<?> opt = (Optional<?>) optionalCitizen;
             if (opt.isPresent()) {
                 Object citizenData = opt.get();
-                citizenDataSetHealthHandle.invoke(citizenData, health);
+                citizenDataSetHealthHandle.invokeExact(citizenData, health);
                 return true;
             }
         } catch (Throwable e) {
@@ -1738,11 +1713,11 @@ public class SimuKraftCompat {
             return "";
         }
         try {
-            Object optionalCitizen = findCitizenHandle.invoke(level, citizenId);
+            Object optionalCitizen = (Object) findCitizenHandle.invokeExact(level, citizenId);
             Optional<?> opt = (Optional<?>) optionalCitizen;
             if (opt.isPresent()) {
                 Object citizenData = opt.get();
-                Object result = citizenDataSkinPathHandle.invoke(citizenData);
+                Object result = (Object) citizenDataSkinPathHandle.invokeExact(citizenData);
                 return result != null ? result.toString() : "";
             }
         } catch (Throwable e) {
@@ -1757,13 +1732,13 @@ public class SimuKraftCompat {
             return 1;
         }
         try {
-            Object optionalCitizen = findCitizenHandle.invoke(level, citizenId);
+            Object optionalCitizen = (Object) findCitizenHandle.invokeExact(level, citizenId);
             Optional<?> opt = (Optional<?>) optionalCitizen;
             if (opt.isPresent()) {
                 Object citizenData = opt.get();
-                Object jobTypeObj = citizenDataJobTypeHandle.invoke(citizenData);
-                Object snapshot = levelServiceSnapshotHandle.invoke(citizenData, jobTypeObj);
-                return (Integer) skillSnapshotLevelHandle.invoke(snapshot);
+                Object jobTypeObj = (Object) citizenDataJobTypeHandle.invokeExact(citizenData);
+                Object snapshot = (Object) levelServiceSnapshotHandle.invokeExact(citizenData, jobTypeObj);
+                return (int) skillSnapshotLevelHandle.invokeExact(snapshot);
             }
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.debug("Failed to get citizen level: {}", e.getMessage());
@@ -1777,7 +1752,7 @@ public class SimuKraftCompat {
             return;
         }
         try {
-            citizenManagerSaveCitizenNowHandle.invoke(citizenId);
+            citizenManagerSaveCitizenNowHandle.invokeExact(citizenId);
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.warn("Failed to save citizen: {}", e.getMessage());
         }
@@ -1789,8 +1764,8 @@ public class SimuKraftCompat {
             return;
         }
         try {
-            Object citizenManager = citizenManagerGetHandle.invoke(level);
-            citizenManagerMarkChangedHandle.invoke(citizenManager);
+            Object citizenManager = (Object) citizenManagerGetHandle.invokeExact(level);
+            citizenManagerMarkChangedHandle.invokeExact(citizenManager);
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.debug("Failed to mark citizen manager changed: {}", e.getMessage());
         }
@@ -1803,7 +1778,7 @@ public class SimuKraftCompat {
         }
         if (employmentServiceRefreshCitizenMethod != null) {
             try {
-                employmentServiceRefreshCitizenHandle.invoke(level, citizenId);
+                employmentServiceRefreshCitizenHandle.invokeExact(level, citizenId);
                 SimUKraftExtra.LOGGER.debug("Refreshed employment for citizen: {}", citizenId);
             } catch (Throwable e) {
                 SimUKraftExtra.LOGGER.debug("Failed to refresh employment via refreshCitizen: {}", e.getMessage());
@@ -1811,7 +1786,7 @@ public class SimuKraftCompat {
         }
         if (employmentServiceAssignWorkplaceMethod != null && workplaceId != null) {
             try {
-                employmentServiceAssignWorkplaceHandle.invoke(level, citizenId, workplaceId);
+                employmentServiceAssignWorkplaceHandle.invokeExact(level, citizenId, workplaceId);
                 SimUKraftExtra.LOGGER.debug("Assigned workplace {} for citizen: {}", workplaceId, citizenId);
             } catch (Throwable e) {
                 SimUKraftExtra.LOGGER.debug("Failed to assign workplace: {}", e.getMessage());
@@ -1825,7 +1800,7 @@ public class SimuKraftCompat {
             return null;
         }
         try {
-            return citizenManagerGetHandle.invoke(level);
+            return (Object) citizenManagerGetHandle.invokeExact(level);
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.warn("Failed to get citizen manager: {}", e.getMessage());
             return null;
@@ -1838,7 +1813,7 @@ public class SimuKraftCompat {
             return false;
         }
         try {
-            syncEntityHandle.invoke(level, citizenEntity);
+            syncEntityHandle.invokeExact(level, citizenEntity);
             return true;
         } catch (Throwable e) {
             SimUKraftExtra.LOGGER.warn("Failed to sync citizen entity: {}", e.getMessage());
@@ -2162,7 +2137,7 @@ public class SimuKraftCompat {
 
                 try {
                     if (buildingTaskDataGetMaterialsMethod != null) {
-                        Object rawMat = buildingTaskDataGetMaterialsHandle.invoke(task);
+                        Object rawMat = (Object) buildingTaskDataGetMaterialsHandle.invokeExact(task);
                         if (rawMat instanceof Map) {
                             for (Map.Entry<?, ?> e : ((Map<?, ?>) rawMat).entrySet()) {
                                 Item item = null;
