@@ -49,7 +49,7 @@ import java.util.concurrent.ConcurrentMap;
 public class SimuKraftCompat {
 
     private static final ConcurrentMap<BlockPos, CachedMaterialData> materialCache = new ConcurrentHashMap<>();
-    private static final long MATERIAL_CACHE_TTL = 12000L;
+    private static final long MATERIAL_CACHE_TTL_MS = 10_000L; // 10秒TTL，用真实时间不受进/出世界gameTime重置影响
 
     /** 缓存 CityJobType 枚举的 toString() 结果，避免每次 extractCitizenInfo 都创建新字符串 */
     private static final ConcurrentMap<CityJobType, String> jobTypeToStringCache = new ConcurrentHashMap<>();
@@ -88,12 +88,12 @@ public class SimuKraftCompat {
     private static class CachedMaterialData {
         final Map<Item, Integer> totalMaterials;
         final int totalBlocks;
-        final long cacheTime;
+        final long cacheTimeMs;
 
-        CachedMaterialData(Map<Item, Integer> totalMaterials, int totalBlocks, long cacheTime) {
+        CachedMaterialData(Map<Item, Integer> totalMaterials, int totalBlocks, long cacheTimeMs) {
             this.totalMaterials = totalMaterials;
             this.totalBlocks = totalBlocks;
-            this.cacheTime = cacheTime;
+            this.cacheTimeMs = cacheTimeMs;
         }
     }
 
@@ -979,11 +979,12 @@ public class SimuKraftCompat {
             int totalBlocks = blocks.size();
             int safeIndex = Math.max(0, Math.min(currentBlockIndex, totalBlocks));
 
-            // 用 totalBlocks + TTL 双重验证缓存（totalBlocks 不同说明建筑换了）
+            // 用 totalBlocks + 真实时间TTL 双重验证缓存（totalBlocks不同说明建筑换了，真实时间不受进/出世界gameTime重置影响）
             CachedMaterialData cached = materialCache.get(buildBoxPos);
+            long nowMs = System.currentTimeMillis();
             boolean cacheValid = cached != null
                     && cached.totalBlocks == totalBlocks
-                    && (gameTime - cached.cacheTime) < MATERIAL_CACHE_TTL;
+                    && (nowMs - cached.cacheTimeMs) < MATERIAL_CACHE_TTL_MS;
 
             Map<Item, Integer> totalMaterials;
 
@@ -999,7 +1000,7 @@ public class SimuKraftCompat {
                 }
 
                 materialCache.put(buildBoxPos, new CachedMaterialData(
-                        new HashMap<>(totalMaterials), totalBlocks, gameTime));
+                        new HashMap<>(totalMaterials), totalBlocks, nowMs));
             }
 
             // 建筑还没开始：直接返回
