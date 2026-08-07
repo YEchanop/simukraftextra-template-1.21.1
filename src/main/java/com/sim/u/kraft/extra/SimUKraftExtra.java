@@ -28,6 +28,9 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -100,19 +103,23 @@ public class SimUKraftExtra {
 
         NeoForge.EVENT_BUS.register(this);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
         LOGGER.info("HELLO FROM COMMON SETUP");
         com.sim.u.kraft.feeding.SimuKraftCompat.init();
         LOGGER.info("SimuKraftCompat 预初始化完成");
+        com.sim.u.kraft.road.RoadTemplateManager.init(FMLPaths.CONFIGDIR.get());
+        com.sim.u.kraft.road.RoadFavorites.init(FMLPaths.CONFIGDIR.get());
+        LOGGER.info("RoadTemplateManager 初始化完成，已加载 {} 个道路模板", com.sim.u.kraft.road.RoadTemplateManager.getAll().size());
         if (Config.ENABLE_SHOP_SYSTEM.get()) {
             com.sim.u.kraft.shop.ShopService.init();
             LOGGER.info("商店系统已启用");
         }
         if (Config.ENABLE_CITIZEN_AUTOFEED.get()) {
             CitizenAutoFeedConfig.load();
-            LOGGER.info("市民自动进食已启用（由ScheduleManager调度，每1.5游戏日执行一次）");
+            LOGGER.info("市民自动进食已启用（由ScheduleManager调度，每4800tick/约4分钟执行一次）");
         }
         if (Config.ENABLE_SHOP_SYSTEM.get() && Config.ENABLE_BUILDER_SUPPLY.get()) {
             LOGGER.info("建造材料自动供应已启用（由ScheduleManager调度，每1游戏日执行一次）");
@@ -145,5 +152,6 @@ public class SimUKraftExtra {
         if (Config.ENABLE_SHOP_SYSTEM.get() && Config.ENABLE_BUILDER_SUPPLY.get()) {
             com.sim.u.kraft.builder_supply.commands.BuilderSupplyCommand.register(event.getDispatcher());
         }
+        com.sim.u.kraft.road.RoadCommand.register(event.getDispatcher());
     }
 }

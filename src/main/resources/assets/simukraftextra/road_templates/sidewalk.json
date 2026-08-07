@@ -1,0 +1,11 @@
+{
+  "id": "sidewalk",
+  "category": "sidewalk",
+  "displayName": "人行道",
+  "author": "SimUKraft",
+  "version": 1,
+  "preset": true,
+  "layers": [
+    ["minecraft:stone_bricks"]
+  ]
+}

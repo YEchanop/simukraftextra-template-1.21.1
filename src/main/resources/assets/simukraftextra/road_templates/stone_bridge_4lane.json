@@ -1,0 +1,37 @@
+{
+  "id": "stone_bridge_4lane",
+  "category": "bridge",
+  "displayName": "4车道石桥",
+  "author": "SimUKraft",
+  "version": 1,
+  "preset": true,
+  "layers": [
+    ["minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks"]
+  ],
+  "blocks": [
+    {
+      "x": 0,
+      "y": 1,
+      "z": 0,
+      "block": "minecraft:stone_brick_wall"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "z": 0,
+      "block": "minecraft:stone_brick_wall"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": 0,
+      "block": "minecraft:stone_brick_wall"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "z": 0,
+      "block": "minecraft:stone_brick_wall"
+    }
+  ]
+}

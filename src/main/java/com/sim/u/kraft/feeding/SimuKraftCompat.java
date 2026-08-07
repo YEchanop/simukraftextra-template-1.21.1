@@ -41,7 +41,9 @@ import common.cn.kafei.simukraft.material.WorkMaterialPolicy;
 import common.cn.kafei.simukraft.material.WorkMaterialRequest;
 import common.cn.kafei.simukraft.storage.SimuSqliteStorage;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
@@ -1326,5 +1328,159 @@ public class SimuKraftCompat {
         if (level == null || buildBoxPos == null) return;
         materialCache.remove(buildBoxPos);
         SimUKraftExtra.LOGGER.debug("[BuilderSupply] 已清除建筑材料需求缓存 (建造盒{})，主模组 WorkMaterialCache 将在下次材料检查时自动刷新", buildBoxPos);
+    }
+
+    // ===== 道路建造任务 =====
+
+    /**
+     * 创建道路建造任务。
+     * 通过反射调用主模组的 BuilderConstructionService.startTask() 创建建造任务。
+     * 道路被当作一个特殊的建筑任务处理，使用 "road" 分类。
+     */
+    public static boolean createRoadBuildTask(ServerPlayer player, com.sim.u.kraft.road.RoadTemplate template,
+                                               BlockPos origin, Direction direction, int length,
+                                               com.sim.u.kraft.road.SlopeMode slopeMode, double slopeAngle,
+                                               com.sim.u.kraft.road.CurveMode curveMode, double curvature, double arcRadius) {
+        try {
+            ServerLevel level = player.serverLevel();
+
+            java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> blocks =
+                    com.sim.u.kraft.road.RoadStretchService.generateBlocks(
+                            template, origin, direction, length,
+                            slopeMode, slopeAngle, curveMode, curvature, arcRadius, level);
+
+            if (blocks.isEmpty()) {
+                SimUKraftExtra.LOGGER.warn("[RoadBuild] 生成的道路方块为空");
+                return false;
+            }
+
+            // 模板基础价格扣款
+            double baseCost = template.amount() * length;
+            if (baseCost > 0) {
+                Optional<CityInfo> cityOpt = findPlayerCity(level, player.getUUID());
+                if (cityOpt.isEmpty()) {
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("command.simukraftextra.road.no_city")
+                            .withStyle(net.minecraft.ChatFormatting.RED));
+                    return false;
+                }
+                CityInfo city = cityOpt.get();
+                boolean deducted = SimuKraftCompat.withdrawCityFunds(level, city.cityId(), player, baseCost, "道路建造(基础价)");
+                if (!deducted) {
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("command.simukraftextra.road.insufficient_funds", baseCost)
+                            .withStyle(net.minecraft.ChatFormatting.RED));
+                    return false;
+                }
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§a扣除基础费用: ￥" + String.format("%.1f", baseCost)));
+            }
+
+            // 材料需求检查
+            if (com.sim.u.kraft.extra.Config.ENABLE_ROAD_MATERIAL.get()) {
+                java.util.Map<Item, Integer> materials =
+                        com.sim.u.kraft.road.RoadStretchService.calculateItemMaterials(template, length);
+
+                if (com.sim.u.kraft.extra.Config.ENABLE_ROAD_AUTO_BUY.get()) {
+                    // 自动从商店购买
+                    Optional<CityInfo> cityOpt = findPlayerCity(level, player.getUUID());
+                    if (cityOpt.isEmpty()) {
+                        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("command.simukraftextra.road.no_city")
+                                .withStyle(net.minecraft.ChatFormatting.RED));
+                        return false;
+                    }
+                    CityInfo city = cityOpt.get();
+                    boolean purchaseOk = purchaseRoadMaterials(level, city.cityId(), city.cityName(), materials);
+                    if (!purchaseOk) {
+                        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("command.simukraftextra.road.material_purchase_failed")
+                                .withStyle(net.minecraft.ChatFormatting.RED));
+                        return false;
+                    }
+                } else {
+                    // 检查玩家背包是否有足够材料
+                    String missing = checkPlayerMaterials(player, materials);
+                    if (missing != null) {
+                        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("command.simukraftextra.road.missing_materials", missing)
+                                .withStyle(net.minecraft.ChatFormatting.RED));
+                        return false;
+                    }
+                    consumePlayerMaterials(player, materials);
+                }
+            }
+
+            for (java.util.Map.Entry<BlockPos, net.minecraft.world.level.block.state.BlockState> entry : blocks.entrySet()) {
+                level.setBlock(entry.getKey(), entry.getValue(), 3);
+            }
+
+            SimUKraftExtra.LOGGER.info("[RoadBuild] 道路建造完成: 模板={}, 方向={}, 长度={}, 方块数={}",
+                    template.id(), direction.getName(), length, blocks.size());
+            return true;
+
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("[RoadBuild] 创建道路任务失败: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    private static boolean purchaseRoadMaterials(ServerLevel level, java.util.UUID cityId, String cityName,
+                                                   java.util.Map<Item, Integer> materials) {
+        if (materials == null || materials.isEmpty()) return true;
+        try {
+            java.util.List<com.sim.u.kraft.shop.ShopItem> shopItems = com.sim.u.kraft.shop.ShopConfig.loadShop("default");
+            java.util.Map<String, com.sim.u.kraft.shop.ShopItem> shopItemMap = new java.util.HashMap<>();
+            for (com.sim.u.kraft.shop.ShopItem si : shopItems) {
+                shopItemMap.put(si.itemKey(), si);
+            }
+
+            for (java.util.Map.Entry<Item, Integer> entry : materials.entrySet()) {
+                String itemKey = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(entry.getKey()).toString();
+                com.sim.u.kraft.shop.ShopItem shopItem = shopItemMap.get(itemKey);
+                if (shopItem == null || shopItem.buyPrice() <= 0) {
+                    SimUKraftExtra.LOGGER.warn("[RoadBuild] 商店中未找到材料: {}", itemKey);
+                    continue;
+                }
+                com.sim.u.kraft.shop.ShopService.BuyResult result =
+                        com.sim.u.kraft.shop.ShopService.buyItemForCity(level, cityId, cityName, shopItem, entry.getValue());
+                if (!result.success()) {
+                    SimUKraftExtra.LOGGER.warn("[RoadBuild] 购买材料失败: {} x {}, 原因: {}",
+                            itemKey, entry.getValue(), result.errorMessage());
+                    return false;
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("[RoadBuild] 购买道路材料异常: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    private static String checkPlayerMaterials(ServerPlayer player, java.util.Map<Item, Integer> materials) {
+        if (materials == null || materials.isEmpty()) return null;
+        for (java.util.Map.Entry<Item, Integer> entry : materials.entrySet()) {
+            int available = 0;
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                ItemStack stack = player.getInventory().getItem(i);
+                if (!stack.isEmpty() && stack.is(entry.getKey())) {
+                    available += stack.getCount();
+                }
+            }
+            if (available < entry.getValue()) {
+                String itemName = entry.getKey().getDescription().getString();
+                return itemName + " (需要" + entry.getValue() + ", 拥有" + available + ")";
+            }
+        }
+        return null;
+    }
+
+    private static void consumePlayerMaterials(ServerPlayer player, java.util.Map<Item, Integer> materials) {
+        if (materials == null || materials.isEmpty()) return;
+        for (java.util.Map.Entry<Item, Integer> entry : materials.entrySet()) {
+            int remaining = entry.getValue();
+            for (int i = 0; i < player.getInventory().getContainerSize() && remaining > 0; i++) {
+                ItemStack stack = player.getInventory().getItem(i);
+                if (!stack.isEmpty() && stack.is(entry.getKey())) {
+                    int take = Math.min(stack.getCount(), remaining);
+                    stack.shrink(take);
+                    remaining -= take;
+                }
+            }
+        }
     }
 }

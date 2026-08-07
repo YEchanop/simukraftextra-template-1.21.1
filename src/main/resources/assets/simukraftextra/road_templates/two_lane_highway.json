@@ -1,0 +1,11 @@
+{
+  "id": "two_lane_highway",
+  "category": "highway",
+  "displayName": "2车道高速",
+  "author": "SimUKraft",
+  "version": 1,
+  "preset": true,
+  "layers": [
+    ["minecraft:smooth_stone", "minecraft:smooth_stone", "minecraft:smooth_stone"]
+  ]
+}

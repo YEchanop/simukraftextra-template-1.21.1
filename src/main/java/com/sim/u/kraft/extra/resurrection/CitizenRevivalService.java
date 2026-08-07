@@ -18,11 +18,26 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.lang.reflect.Method;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public final class CitizenRevivalService {
     private CitizenRevivalService() {
+    }
+
+    private static final Set<UUID> processedDeadCitizens = Collections.synchronizedSet(new HashSet<>());
+
+    public static boolean isDeathChestCreated(UUID citizenUuid) {
+        return processedDeadCitizens.contains(citizenUuid);
+    }
+
+    public static void markDeathChestCreated(UUID citizenUuid) {
+        if (citizenUuid != null) {
+            processedDeadCitizens.add(citizenUuid);
+        }
     }
 
     public static void createDeathChest(ServerLevel level, Mob citizenEntity, Object citizenData) {
@@ -66,6 +81,79 @@ public final class CitizenRevivalService {
         chest.addItem(dollStack);
         chest.setChanged();
 
+        try {
+            Method uuidMethod = citizenData.getClass().getMethod("uuid");
+            UUID uuid = (UUID) uuidMethod.invoke(citizenData);
+            markDeathChestCreated(uuid);
+        } catch (Exception ignored) {}
+
+        notifyDeath(level, citizenData, chestPos);
+    }
+
+    public static void createDeathChestForDeadCitizen(ServerLevel level, Object citizenData) {
+        if (level == null || citizenData == null) {
+            return;
+        }
+        UUID citizenUuid = null;
+        try {
+            Method uuidMethod = citizenData.getClass().getMethod("uuid");
+            citizenUuid = (UUID) uuidMethod.invoke(citizenData);
+        } catch (Exception e) {
+            return;
+        }
+        if (citizenUuid == null || isDeathChestCreated(citizenUuid)) {
+            return;
+        }
+
+        BlockPos chestPos = null;
+        try {
+            Method lastPosMethod = citizenData.getClass().getMethod("lastSeenPosition");
+            BlockPos lastPos = (BlockPos) lastPosMethod.invoke(citizenData);
+            if (lastPos != null) {
+                chestPos = lastPos;
+            }
+        } catch (Exception ignored) {}
+
+        if (chestPos == null) {
+            try {
+                Method homePosMethod = citizenData.getClass().getMethod("homePos");
+                BlockPos homePos = (BlockPos) homePosMethod.invoke(citizenData);
+                if (homePos != null) {
+                    chestPos = homePos;
+                }
+            } catch (Exception ignored) {}
+        }
+
+        if (chestPos == null) {
+            try {
+                Method workplacePosMethod = citizenData.getClass().getMethod("workplacePos");
+                BlockPos wpPos = (BlockPos) workplacePosMethod.invoke(citizenData);
+                if (wpPos != null) {
+                    chestPos = wpPos;
+                }
+            } catch (Exception ignored) {}
+        }
+
+        if (chestPos == null) {
+            chestPos = level.getSharedSpawnPos();
+        }
+
+        chestPos = findSafePosition(level, chestPos);
+        if (chestPos == null) {
+            return;
+        }
+
+        level.setBlockAndUpdate(chestPos, SimUKraftExtra.DEATH_CHEST.get().defaultBlockState());
+        BlockEntity blockEntity = level.getBlockEntity(chestPos);
+        if (!(blockEntity instanceof DeathChestBlockEntity chest)) {
+            return;
+        }
+
+        ItemStack dollStack = createDollItem(level, citizenData);
+        chest.addItem(dollStack);
+        chest.setChanged();
+
+        markDeathChestCreated(citizenUuid);
         notifyDeath(level, citizenData, chestPos);
     }
 

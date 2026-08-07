@@ -185,5 +185,72 @@
   "screen.simukraftextra.rename_hint": "Enter new name (1-32 chars)",
   "screen.simukraftextra.rename_success": "Renamed: %s",
 
-  "button.simukraftextra.rename": "Rename"
+  "button.simukraftextra.rename": "Rename",
+
+  "screen.simukraftextra.auto_feed.label": "Auto Feed: %s",
+  "screen.simukraftextra.auto_feed.disabled": "Disabled",
+  "screen.simukraftextra.auto_feed.running": "Running...",
+  "screen.simukraftextra.auto_feed.waiting": "Waiting",
+  "screen.simukraftextra.auto_feed.next_min": "%dm %ds",
+  "screen.simukraftextra.auto_feed.next_sec": "%ds",
+
+  "item.simukraftextra.road_tool": "Road Tool",
+  "item.simukraftextra.road_tool.tooltip.1": "Left-click to set start, Right-click to set end",
+  "item.simukraftextra.road_tool.tooltip.2": "Numpad 8/2/4/6 for direction, +/- for length",
+  "item.simukraftextra.road_tool.tooltip.3": "Numpad Enter to confirm, 0 to cancel, 5 to cycle template",
+  "item.simukraftextra.road_tool.first_point": "Start point set: (%d, %d, %d)",
+  "item.simukraftextra.road_tool.second_point": "End point set: (%d, %d, %d)",
+  "item.simukraftextra.road_tool.selection": "Selection: %dx%dx%d",
+  "item.simukraftextra.road_tool.cleared": "Selection cleared",
+
+  "key.simukraftextra.road.length_up": "Road Length Up",
+  "key.simukraftextra.road.length_down": "Road Length Down",
+  "key.simukraftextra.road.confirm": "Road Confirm",
+  "key.simukraftextra.road.cancel": "Road Cancel",
+  "key.simukraftextra.road.rotate": "Road Rotate Direction",
+  "key.simukraftextra.road.move_fwd": "Road Move Fwd",
+  "key.simukraftextra.road.move_back": "Road Move Back",
+  "key.simukraftextra.road.move_left": "Road Move Left",
+  "key.simukraftextra.road.move_right": "Road Move Right",
+  "key.simukraftextra.road.move_up": "Road Move Up",
+  "key.simukraftextra.road.move_down": "Road Move Down",
+
+  "command.simukraftextra.road.no_templates": "No road templates available",
+  "command.simukraftextra.road.list_header": "§6Available road templates (%d):",
+  "command.simukraftextra.road.template_not_found": "§cTemplate not found: %s",
+  "command.simukraftextra.road.invalid_direction": "§cInvalid direction (use north/south/east/west)",
+  "command.simukraftextra.road.created": "§aRoad created: %s, length %d blocks",
+  "command.simukraftextra.road.create_failed": "§cRoad creation failed",
+  "command.simukraftextra.road.no_selection": "§cSelect a cross-section with the road tool first",
+  "command.simukraftextra.road.saved": "§aSaved template \"%s\" (%dx%d)",
+  "command.simukraftextra.road.no_city": "§cYou are not part of any city, cannot use city funds to buy materials",
+  "command.simukraftextra.road.material_purchase_failed": "§cFailed to purchase materials (insufficient city funds or missing items in shop)",
+  "command.simukraftextra.road.missing_materials": "§cInsufficient materials: %s",
+
+  "screen.simukraftextra.road_template_select": "Road Template Selection",
+  "screen.simukraftextra.road_template_count": "%d templates in category",
+  "screen.simukraftextra.select_template": "Select a template",
+  "screen.simukraftextra.selected_template": "Selected: %s",
+  "screen.simukraftextra.template_size": "Size: %dx%dx%d",
+  "screen.simukraftextra.template_author": "Author: %s",
+
+  "screen.simukraftextra.road_category.all": "All",
+  "screen.simukraftextra.road_category.path": "Path",
+  "screen.simukraftextra.road_category.road": "Road",
+  "screen.simukraftextra.road_category.avenue": "Avenue",
+  "screen.simukraftextra.road_category.highway": "Highway",
+  "screen.simukraftextra.road_category.sidewalk": "Sidewalk",
+  "screen.simukraftextra.road_category.bridge": "Bridge",
+
+  "key.simukraftextra.road.template_select": "Road Select Template",
+
+  "button.simukraftextra.road_preview": "Preview",
+  "button.simukraftextra.road_confirm": "Confirm Build",
+
+  "screen.simukraftextra.road_direction": "Build Direction",
+  "screen.simukraftextra.road_length": "Road Length",
+  "screen.simukraftextra.direction.north": "North",
+  "screen.simukraftextra.direction.south": "South",
+  "screen.simukraftextra.direction.east": "East",
+  "screen.simukraftextra.direction.west": "West"
 }

@@ -1,0 +1,12 @@
+{
+  "id": "two_lane_road_green",
+  "category": "road",
+  "displayName": "2车道带绿化带",
+  "author": "SimUKraft",
+  "version": 1,
+  "preset": true,
+  "layers": [
+    ["minecraft:stone_slab", "minecraft:smooth_stone", "minecraft:grass_block", "minecraft:smooth_stone", "minecraft:smooth_stone", "minecraft:grass_block", "minecraft:stone_slab"],
+    ["minecraft:stone_slab", "minecraft:air", "minecraft:air", "minecraft:air", "minecraft:air", "minecraft:air", "minecraft:stone_slab"]
+  ]
+}

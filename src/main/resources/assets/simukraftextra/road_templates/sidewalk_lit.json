@@ -1,0 +1,20 @@
+{
+  "id": "sidewalk_lit",
+  "category": "sidewalk",
+  "displayName": "带灯人行道",
+  "author": "SimUKraft",
+  "version": 1,
+  "preset": true,
+  "layers": [
+    ["minecraft:stone_bricks", "minecraft:stone_bricks"]
+  ],
+  "blocks": [
+    {
+      "x": 1,
+      "y": 1,
+      "z": 0,
+      "period": 5,
+      "block": "minecraft:lantern"
+    }
+  ]
+}

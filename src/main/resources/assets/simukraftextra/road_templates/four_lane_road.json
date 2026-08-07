@@ -1,0 +1,12 @@
+{
+  "id": "four_lane_road",
+  "category": "avenue",
+  "displayName": "4车道道路",
+  "author": "SimUKraft",
+  "version": 1,
+  "preset": true,
+  "layers": [
+    ["minecraft:stone_slab", "minecraft:smooth_stone", "minecraft:smooth_stone", "minecraft:smooth_stone", "minecraft:smooth_stone", "minecraft:smooth_stone", "minecraft:stone_slab"],
+    ["minecraft:stone_slab", "minecraft:air", "minecraft:air", "minecraft:air", "minecraft:air", "minecraft:air", "minecraft:stone_slab"]
+  ]
+}

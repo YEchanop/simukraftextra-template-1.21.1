@@ -1,0 +1,11 @@
+{
+  "id": "plank_path",
+  "category": "path",
+  "displayName": "木板路",
+  "author": "SimUKraft",
+  "version": 1,
+  "preset": true,
+  "layers": [
+    ["minecraft:oak_planks"]
+  ]
+}

@@ -30,13 +30,7 @@ public class BuilderSupplyCommand {
         ServerPlayer player = context.getSource().getPlayer();
         if (player == null) return 0;
 
-        var tasks = SimuKraftCompat.getActiveBuildTasks(player.serverLevel());
-        if (tasks.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("command.simukraftextra.builder_supply.no_tasks"));
-            return 0;
-        }
-
-        player.sendSystemMessage(Component.translatable("command.simukraftextra.builder_supply.starting", tasks.size()));
+        player.sendSystemMessage(Component.translatable("command.simukraftextra.builder_supply.starting", 0));
 
         try {
             BuilderSupplyTickHandler handler = new BuilderSupplyTickHandler();

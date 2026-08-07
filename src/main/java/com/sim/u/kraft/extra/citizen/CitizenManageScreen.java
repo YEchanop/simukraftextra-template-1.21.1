@@ -1,7 +1,9 @@
 package com.sim.u.kraft.extra.citizen;
 
+import com.sim.u.kraft.extra.network.AutoFeedStatusPacket;
 import com.sim.u.kraft.extra.network.CitizenListPacket;
 import com.sim.u.kraft.extra.network.RenameCitizenPacket;
+import com.sim.u.kraft.extra.network.RequestAutoFeedStatusPacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -26,6 +28,7 @@ public class CitizenManageScreen extends Screen {
     private Button renameButton;
     private Button backButton;
     private String statusMessage = "";
+    private int statusRequestTick = 0;
 
     public CitizenManageScreen() {
         super(Component.translatable("screen.simukraftextra.citizen_manage"));
@@ -65,6 +68,19 @@ public class CitizenManageScreen extends Screen {
         addRenderableWidget(renameInput);
         addRenderableWidget(renameButton);
         addRenderableWidget(backButton);
+
+        RequestAutoFeedStatusPacket.send();
+        statusRequestTick = 0;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        statusRequestTick++;
+        if (statusRequestTick >= 100) {
+            RequestAutoFeedStatusPacket.send();
+            statusRequestTick = 0;
+        }
     }
 
     private void updateButtons() {
@@ -174,5 +190,41 @@ public class CitizenManageScreen extends Screen {
             guiGraphics.drawString(this.font, Component.translatable("screen.simukraftextra.rename_success", statusMessage),
                     listLeft, listBottom + 10, 0x55FF55, false);
         }
+
+        renderAutoFeedStatus(guiGraphics, listLeft, listBottom);
+    }
+
+    private void renderAutoFeedStatus(GuiGraphics guiGraphics, int listLeft, int listBottom) {
+        boolean enabled = AutoFeedStatusPacket.isEnabled();
+        boolean running = AutoFeedStatusPacket.isRunning();
+        long secondsLeft = AutoFeedStatusPacket.getSecondsLeft();
+
+        int y = listBottom + 28;
+        String statusText;
+        int color;
+
+        if (!enabled) {
+            statusText = Component.translatable("screen.simukraftextra.auto_feed.disabled").getString();
+            color = 0xAAAAAA;
+        } else if (running) {
+            statusText = Component.translatable("screen.simukraftextra.auto_feed.running").getString();
+            color = 0x55FF55;
+        } else if (secondsLeft >= 0) {
+            long m = secondsLeft / 60;
+            long s = secondsLeft % 60;
+            if (m > 0) {
+                statusText = Component.translatable("screen.simukraftextra.auto_feed.next_min", m, s).getString();
+            } else {
+                statusText = Component.translatable("screen.simukraftextra.auto_feed.next_sec", s).getString();
+            }
+            color = 0xFFFF55;
+        } else {
+            statusText = Component.translatable("screen.simukraftextra.auto_feed.waiting").getString();
+            color = 0xAAAAAA;
+        }
+
+        guiGraphics.drawString(this.font,
+                Component.translatable("screen.simukraftextra.auto_feed.label", statusText),
+                listLeft, y, color, false);
     }
 }

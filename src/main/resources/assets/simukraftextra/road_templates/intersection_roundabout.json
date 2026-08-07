@@ -1,0 +1,62 @@
+{
+  "id": "intersection_roundabout",
+  "category": "road",
+  "displayName": "圆环十字路口",
+  "author": "SimUKraft",
+  "version": 1,
+  "length": 7,
+  "displayWidth": 7,
+  "displayHeight": 1,
+  "displayLength": 7,
+  "preset": true,
+  "blocks": [
+    {"x": 0, "y": 0, "z": 3, "block": "minecraft:stone"},
+    {"x": 0, "y": 0, "z": 4, "block": "minecraft:smooth_stone"},
+    {"x": 0, "y": 0, "z": 5, "block": "minecraft:stone"},
+
+    {"x": 1, "y": 0, "z": 3, "block": "minecraft:stone"},
+    {"x": 1, "y": 0, "z": 4, "block": "minecraft:smooth_stone"},
+    {"x": 1, "y": 0, "z": 5, "block": "minecraft:stone"},
+
+    {"x": 2, "y": 0, "z": 1, "block": "minecraft:stone"},
+    {"x": 2, "y": 0, "z": 2, "block": "minecraft:stone"},
+    {"x": 2, "y": 0, "z": 3, "block": "minecraft:smooth_stone"},
+    {"x": 2, "y": 0, "z": 4, "block": "minecraft:stone"},
+    {"x": 2, "y": 0, "z": 5, "block": "minecraft:stone"},
+
+    {"x": 3, "y": 0, "z": 0, "block": "minecraft:stone"},
+    {"x": 3, "y": 0, "z": 1, "block": "minecraft:stone"},
+    {"x": 3, "y": 0, "z": 2, "block": "minecraft:smooth_stone"},
+    {"x": 3, "y": 0, "z": 3, "block": "minecraft:grass_block"},
+    {"x": 3, "y": 0, "z": 4, "block": "minecraft:grass_block"},
+    {"x": 3, "y": 0, "z": 5, "block": "minecraft:smooth_stone"},
+    {"x": 3, "y": 0, "z": 6, "block": "minecraft:stone"},
+
+    {"x": 4, "y": 0, "z": 0, "block": "minecraft:smooth_stone"},
+    {"x": 4, "y": 0, "z": 1, "block": "minecraft:smooth_stone"},
+    {"x": 4, "y": 0, "z": 2, "block": "minecraft:stone"},
+    {"x": 4, "y": 0, "z": 3, "block": "minecraft:grass_block"},
+    {"x": 4, "y": 0, "z": 4, "block": "minecraft:grass_block"},
+    {"x": 4, "y": 0, "z": 5, "block": "minecraft:stone"},
+    {"x": 4, "y": 0, "z": 6, "block": "minecraft:smooth_stone"},
+
+    {"x": 5, "y": 0, "z": 1, "block": "minecraft:stone"},
+    {"x": 5, "y": 0, "z": 2, "block": "minecraft:stone"},
+    {"x": 5, "y": 0, "z": 3, "block": "minecraft:stone"},
+    {"x": 5, "y": 0, "z": 4, "block": "minecraft:smooth_stone"},
+    {"x": 5, "y": 0, "z": 5, "block": "minecraft:stone"},
+    {"x": 5, "y": 0, "z": 6, "block": "minecraft:stone"},
+
+    {"x": 6, "y": 0, "z": 1, "block": "minecraft:stone"},
+    {"x": 6, "y": 0, "z": 2, "block": "minecraft:smooth_stone"},
+    {"x": 6, "y": 0, "z": 3, "block": "minecraft:stone"},
+
+    {"x": 2, "y": 0, "z": 6, "block": "minecraft:stone"},
+    {"x": 2, "y": 0, "z": 0, "block": "minecraft:stone"},
+    {"x": 1, "y": 0, "z": 1, "block": "minecraft:stone"},
+    {"x": 1, "y": 0, "z": 2, "block": "minecraft:stone"},
+    {"x": 6, "y": 0, "z": 4, "block": "minecraft:smooth_stone"},
+    {"x": 6, "y": 0, "z": 5, "block": "minecraft:stone"},
+    {"x": 5, "y": 0, "z": 0, "block": "minecraft:smooth_stone"}
+  ]
+}

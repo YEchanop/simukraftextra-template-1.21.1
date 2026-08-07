@@ -122,6 +122,7 @@ dependencies {
     def simukraftJar = file("C:/Users/n/Desktop/2026420/New-Simukraft-1.21.1/build/libs/New-Sim-U-Kraft-2.1.0-pre-5-neoforge-1.21.1.jar")
     if (simukraftJar.exists()) {
         compileOnly files(simukraftJar)
+        localRuntime files(simukraftJar)
     }
 
     // Example optional mod dependency with JEI

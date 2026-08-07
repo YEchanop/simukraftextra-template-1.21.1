@@ -11,9 +11,18 @@ public class Config {
     public static final ModConfigSpec.IntValue BUILDER_SUPPLY_SCAN_INTERVAL;
     public static final ModConfigSpec.IntValue BUILDER_SUPPLY_CHEST_RADIUS;
     public static final ModConfigSpec.BooleanValue ENABLE_CITIZEN_AUTOFEED;
+    public static final ModConfigSpec.BooleanValue ENABLE_ROAD_MATERIAL;
+    public static final ModConfigSpec.BooleanValue ENABLE_ROAD_AUTO_BUY;
 
     static {
         BUILDER.comment("功能开关配置").push("features");
+
+        BUILDER.comment("道路系统").push("road");
+        ENABLE_ROAD_MATERIAL = BUILDER.comment("道路建造是否需要材料费用（关闭则免费建造）")
+                .define("enableMaterial", true);
+        ENABLE_ROAD_AUTO_BUY = BUILDER.comment("道路建造材料是否自动从商店购买（使用市民资金接口，关闭则需玩家自己准备材料）")
+                .define("enableAutoBuy", true);
+        BUILDER.pop();
 
         BUILDER.comment("商店系统").push("shop");
         ENABLE_SHOP_SYSTEM = BUILDER.comment("是否启用商店系统")

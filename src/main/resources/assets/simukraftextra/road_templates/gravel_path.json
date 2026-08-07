@@ -1,0 +1,11 @@
+{
+  "id": "gravel_path",
+  "category": "path",
+  "displayName": "砂砾小路",
+  "author": "SimUKraft",
+  "version": 1,
+  "preset": true,
+  "layers": [
+    ["minecraft:gravel"]
+  ]
+}

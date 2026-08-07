@@ -31,10 +31,8 @@ import java.util.Set;
  */
 public class ScheduleManager {
 
-    /** Minecraft 1天 = 24000 tick */
-    private static final long TICKS_PER_DAY = 24000L;
-    /** 自动喂食间隔：1.5 游戏日 */
-    private static final long FEED_INTERVAL = (long) (TICKS_PER_DAY * 1.5);
+    /** 自动喂食间隔：4800 tick（约4分钟），及时补充饥饿值 */
+    private static final long FEED_INTERVAL = 4800L;
     /** 活跃任务检测间隔：每 200 tick (10秒) 检查一次，减少反射开销 */
     private static final long TASK_CHECK_INTERVAL = 200L;
     /** 商店缓存有效期：12000 tick (10分钟)，商店数据变化不频繁 */
@@ -43,11 +41,28 @@ public class ScheduleManager {
     private static final long HEAVY_TASK_COOLDOWN = 20L;
 
     /** 交错偏移量：各功能错开执行，避免同 tick 峰值 */
-    private static final long FEED_OFFSET = 0L;
     private static final long TASK_CHECK_OFFSET = 100L;
 
     private long lastFeedTick = -FEED_INTERVAL;
     private long lastTaskCheckTick = -TASK_CHECK_OFFSET;
+    private long currentTick = 0;
+
+    private static ScheduleManager instance;
+
+    public static boolean isAutoFeedEnabled() {
+        return com.sim.u.kraft.extra.Config.ENABLE_CITIZEN_AUTOFEED.get();
+    }
+
+    public static long getSecondsUntilNextFeed() {
+        if (instance == null || !isAutoFeedEnabled()) return -1;
+        long ticksLeft = FEED_INTERVAL - (instance.currentTick - instance.lastFeedTick);
+        if (ticksLeft < 0) ticksLeft = 0;
+        return ticksLeft / 20;
+    }
+
+    public static boolean isFeedRunning() {
+        return instance != null && instance.feedRunning;
+    }
 
     private final BuilderSupplyTickHandler builderSupplyHandler = new BuilderSupplyTickHandler();
 
@@ -113,7 +128,9 @@ public class ScheduleManager {
     public void onServerTick(ServerTickEvent.Post event) {
         if (event.getServer() == null) return;
 
+        instance = this;
         long currentTick = event.getServer().getTickCount();
+        this.currentTick = currentTick;
         heavyTaskThisTick = false;
         boolean inCooldown = currentTick - lastHeavyTaskTick < HEAVY_TASK_COOLDOWN;
 
@@ -142,16 +159,15 @@ public class ScheduleManager {
             return; // 本 tick 不再执行其他重操作
         }
 
-        // ======== 自动喂食：每1.5游戏日执行一次 ========
+        // ======== 自动喂食：每4800 tick（约4分钟）执行一次 ========
         if (!inCooldown && Config.ENABLE_CITIZEN_AUTOFEED.get() && !feedRunning
-                && currentTick - lastFeedTick >= FEED_INTERVAL
-                && (currentTick + FEED_OFFSET) % 1000 == 0) {
+                && currentTick - lastFeedTick >= FEED_INTERVAL) {
             lastFeedTick = currentTick;
             lastHeavyTaskTick = currentTick;
             feedRunning = true;
             heavyTaskThisTick = true;
             try {
-                SimUKraftExtra.LOGGER.info("[Schedule] 触发自动喂食 (tick={}, 间隔={}tick/1.5天)",
+                SimUKraftExtra.LOGGER.info("[Schedule] 触发自动喂食 (tick={}, 间隔={}tick/约4分钟)",
                         currentTick, FEED_INTERVAL);
                 CitizenAutoFeedService.feedCitizens(event.getServer().overworld());
             } catch (Exception e) {

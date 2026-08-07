@@ -1,0 +1,37 @@
+{
+  "id": "wood_bridge_2lane",
+  "category": "bridge",
+  "displayName": "2车道木桥",
+  "author": "SimUKraft",
+  "version": 1,
+  "preset": true,
+  "layers": [
+    ["minecraft:oak_planks", "minecraft:oak_planks", "minecraft:oak_planks", "minecraft:oak_planks", "minecraft:oak_planks"]
+  ],
+  "blocks": [
+    {
+      "x": 0,
+      "y": 1,
+      "z": 0,
+      "block": "minecraft:oak_fence"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "z": 0,
+      "block": "minecraft:oak_fence"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "z": 0,
+      "block": "minecraft:oak_fence"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "z": 0,
+      "block": "minecraft:oak_fence"
+    }
+  ]
+}

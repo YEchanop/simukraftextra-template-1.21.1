@@ -1,0 +1,39 @@
+{
+  "id": "intersection_cross_3lane",
+  "category": "road",
+  "displayName": "十字路口（3车道）",
+  "author": "SimUKraft",
+  "version": 1,
+  "length": 5,
+  "displayWidth": 5,
+  "displayHeight": 1,
+  "displayLength": 5,
+  "preset": true,
+  "blocks": [
+    {"x": 0, "y": 0, "z": 2, "block": "minecraft:stone"},
+    {"x": 0, "y": 0, "z": 3, "block": "minecraft:smooth_stone"},
+    {"x": 0, "y": 0, "z": 4, "block": "minecraft:stone"},
+
+    {"x": 1, "y": 0, "z": 2, "block": "minecraft:stone"},
+    {"x": 1, "y": 0, "z": 3, "block": "minecraft:smooth_stone"},
+    {"x": 1, "y": 0, "z": 4, "block": "minecraft:stone"},
+
+    {"x": 2, "y": 0, "z": 0, "block": "minecraft:stone"},
+    {"x": 2, "y": 0, "z": 1, "block": "minecraft:stone"},
+    {"x": 2, "y": 0, "z": 2, "block": "minecraft:smooth_stone"},
+    {"x": 2, "y": 0, "z": 3, "block": "minecraft:smooth_stone"},
+    {"x": 2, "y": 0, "z": 4, "block": "minecraft:smooth_stone"},
+
+    {"x": 3, "y": 0, "z": 0, "block": "minecraft:smooth_stone"},
+    {"x": 3, "y": 0, "z": 1, "block": "minecraft:smooth_stone"},
+    {"x": 3, "y": 0, "z": 2, "block": "minecraft:smooth_stone"},
+    {"x": 3, "y": 0, "z": 3, "block": "minecraft:smooth_stone"},
+    {"x": 3, "y": 0, "z": 4, "block": "minecraft:smooth_stone"},
+
+    {"x": 4, "y": 0, "z": 0, "block": "minecraft:stone"},
+    {"x": 4, "y": 0, "z": 1, "block": "minecraft:stone"},
+    {"x": 4, "y": 0, "z": 2, "block": "minecraft:stone"},
+    {"x": 4, "y": 0, "z": 3, "block": "minecraft:stone"},
+    {"x": 4, "y": 0, "z": 4, "block": "minecraft:stone"}
+  ]
+}
