@@ -10,7 +10,6 @@ import com.sim.u.kraft.extra.resurrection.GrimReaperEntity;
 import com.sim.u.kraft.extra.resurrection.ResurrectionDollBlock;
 import com.sim.u.kraft.extra.resurrection.ResurrectionDollBlockEntity;
 import com.sim.u.kraft.extra.resurrection.ResurrectionWandItem;
-import com.sim.u.kraft.extra.resurrection.WhistleItem;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -60,7 +59,6 @@ public class SimUKraftExtra {
 
     // Items
     public static final DeferredHolder<Item, Item> RESURRECTION_WAND = ITEMS.register("resurrection_wand", ResurrectionWandItem::new);
-    public static final DeferredHolder<Item, Item> WHISTLE = ITEMS.register("whistle", WhistleItem::new);
 
     // Block Entities
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DeathChestBlockEntity>> DEATH_CHEST_BLOCK_ENTITY =
@@ -86,7 +84,6 @@ public class SimUKraftExtra {
                 output.accept(new ItemStack(DEATH_CHEST_ITEM.get()));
                 output.accept(new ItemStack(RESURRECTION_DOLL_ITEM.get()));
                 output.accept(new ItemStack(RESURRECTION_WAND.get()));
-                output.accept(new ItemStack(WHISTLE.get()));
             })
             .build());
 
@@ -108,22 +105,10 @@ public class SimUKraftExtra {
     private void commonSetup(FMLCommonSetupEvent event) {
         LOGGER.info("HELLO FROM COMMON SETUP");
         com.sim.u.kraft.feeding.SimuKraftCompat.init();
-        if (Config.ENABLE_GLOBAL_MARKET.get()) {
-            NeoForge.EVENT_BUS.register(new com.sim.u.kraft.economy.market.PendingDeliveryHandler());
-            com.sim.u.kraft.economy.market.MarketBlacklistReloadHandler.init();
-            LOGGER.info("全球市场已启用");
-        }
-        // 股票系统：已整合到 ScheduleManager，无需独立 TickHandler
-        if (Config.ENABLE_STOCK_SYSTEM.get()) {
-            LOGGER.info("股票系统已启用（由ScheduleManager调度，每1游戏日更新价格）");
-        }
+        LOGGER.info("SimuKraftCompat 预初始化完成");
         if (Config.ENABLE_SHOP_SYSTEM.get()) {
             com.sim.u.kraft.shop.ShopService.init();
             LOGGER.info("商店系统已启用");
-        }
-        // 拍卖系统：已整合到 ScheduleManager，无需独立 TickHandler
-        if (Config.ENABLE_AUCTION.get()) {
-            LOGGER.info("拍卖系统已启用（由ScheduleManager调度，到期自动结算）");
         }
         if (Config.ENABLE_CITIZEN_AUTOFEED.get()) {
             CitizenAutoFeedConfig.load();
@@ -133,14 +118,12 @@ public class SimUKraftExtra {
             LOGGER.info("建造材料自动供应已启用（由ScheduleManager调度，每1游戏日执行一次）");
         }
         // 统一调度管理器：替代独立的 TickHandler，按游戏日周期执行任务
-        // 整合：自动喂食、建造供应、股票价格更新、拍卖到期检查
+        // 整合：自动喂食、建造供应
         boolean needScheduler = Config.ENABLE_CITIZEN_AUTOFEED.get()
-                || (Config.ENABLE_SHOP_SYSTEM.get() && Config.ENABLE_BUILDER_SUPPLY.get())
-                || Config.ENABLE_STOCK_SYSTEM.get()
-                || Config.ENABLE_AUCTION.get();
+                || (Config.ENABLE_SHOP_SYSTEM.get() && Config.ENABLE_BUILDER_SUPPLY.get());
         if (needScheduler) {
             NeoForge.EVENT_BUS.register(new com.sim.u.kraft.extra.scheduler.ScheduleManager());
-            LOGGER.info("ScheduleManager 已注册（整合喂食/建造供应/股票/拍卖，统一调度）");
+            LOGGER.info("ScheduleManager 已注册（整合喂食/建造供应，统一调度）");
         }
     }
 
@@ -155,12 +138,7 @@ public class SimUKraftExtra {
 
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {
-        com.sim.u.kraft.feeding.commands.FeedCommand.register(event.getDispatcher());
-        if (Config.ENABLE_GLOBAL_MARKET.get()) {
-            com.sim.u.kraft.economy.market.BuyOrderCommand.register(event.getDispatcher());
-            com.sim.u.kraft.economy.market.CancelBuyOrderCommand.register(event.getDispatcher());
-            com.sim.u.kraft.economy.market.MarketReloadCommand.register(event.getDispatcher());
-        }
+        com.sim.u.kraft.extra.commands.CityCommand.register(event.getDispatcher());
         if (Config.ENABLE_SHOP_SYSTEM.get()) {
             com.sim.u.kraft.shop.commands.ShopCommand.register(event.getDispatcher());
         }

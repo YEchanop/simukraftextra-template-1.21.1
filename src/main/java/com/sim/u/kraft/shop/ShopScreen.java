@@ -1,7 +1,6 @@
 package com.sim.u.kraft.shop;
 
 import com.sim.u.kraft.extra.Config;
-import com.sim.u.kraft.feeding.EconomyScreen;
 import com.sim.u.kraft.shop.network.ShopBuyPacket;
 import com.sim.u.kraft.shop.network.ShopSellPacket;
 import com.sim.u.kraft.shop.network.ShopResultPacket;
@@ -101,7 +100,7 @@ public class ShopScreen extends Screen {
         this.leftPos = (this.width - imageWidth) / 2;
         this.topPos = (this.height - imageHeight) / 2;
 
-        backButton = Button.builder(Component.translatable("button.simukraftextra.back"), btn -> openEconomyScreen())
+        backButton = Button.builder(Component.translatable("button.simukraftextra.back"), btn -> onClose())
                 .bounds(leftPos + 10, topPos + imageHeight - 85, 80, 24)
                 .build();
         addRenderableWidget(backButton);
@@ -829,10 +828,6 @@ public class ShopScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
-    }
-
-    private void openEconomyScreen() {
-        Minecraft.getInstance().setScreen(new EconomyScreen());
     }
 
     protected void clearWidgets() {

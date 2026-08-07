@@ -155,8 +155,16 @@ public class CitizenAutoFeedService {
 
         quantity = Math.min(quantity, cheapestFood.maxBuyQuantity());
         quantity = Math.min(quantity, 10);
-        
+
         double totalCost = cheapestFood.buyPriceForQuantity(quantity);
+        if (totalCost > config.getMaxFoodCostPerCitizen()) {
+            quantity = (int) (config.getMaxFoodCostPerCitizen() / cheapestFood.buyPrice());
+            if (quantity <= 0) {
+                return;
+            }
+            totalCost = cheapestFood.buyPriceForQuantity(quantity);
+        }
+
         if (totalCost > cityBalance) {
             quantity = (int) (cityBalance / cheapestFood.buyPrice());
             if (quantity <= 0) {

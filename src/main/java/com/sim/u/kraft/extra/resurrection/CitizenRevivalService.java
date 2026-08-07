@@ -7,7 +7,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -190,16 +189,8 @@ public final class CitizenRevivalService {
         if (cityId == null) {
             return;
         }
-        try {
-            for (ServerPlayer onlinePlayer : level.getServer().getPlayerList().getPlayers()) {
-                com.sim.u.kraft.feeding.FeedingService.NpcListResult result = com.sim.u.kraft.feeding.FeedingService.getNpcListInCity(onlinePlayer);
-                if (result != null) {
-                    com.sim.u.kraft.feeding.NpcListPacket.sendToClient(onlinePlayer, result.npcs(), result.cityName(), result.totalCitizens(), result.hasPermission());
-                }
-            }
-        } catch (Exception e) {
-            SimUKraftExtra.LOGGER.debug("Failed to notify city members after resurrection: {}", e.getMessage());
-        }
+        // NPC 列表通知功能已随 feeding 模块移除，仅记录日志
+        SimUKraftExtra.LOGGER.debug("Citizen resurrected in city {}, NPC list refresh skipped (feeding module removed)", cityId);
     }
 
     private static ItemStack createDollItem(ServerLevel level, Object citizenData) {

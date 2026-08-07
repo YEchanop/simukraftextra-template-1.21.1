@@ -1,9 +1,8 @@
 package com.sim.u.kraft.extra;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.sim.u.kraft.extra.resurrection.GrimReaperEntity;
 import com.sim.u.kraft.extra.resurrection.GrimReaperSummonService;
-import net.minecraft.client.KeyMapping;
+import com.sim.u.kraft.shop.ShopScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -24,26 +23,21 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
 import org.lwjgl.glfw.GLFW;
-import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import com.sim.u.kraft.feeding.FeedingScreen;
-import com.sim.u.kraft.feeding.TradeScreen;
 
 @Mod(value = SimUKraftExtra.MODID, dist = Dist.CLIENT)
-@EventBusSubscriber(modid = SimUKraftExtra.MODID, value = Dist.CLIENT)
 public class SimUKraftExtraClient {
-    public static final KeyMapping FEEDING_KEY = new KeyMapping(
-            "key.simukraftextra.feeding",
-            KeyConflictContext.IN_GAME,
+
+    /** 商店快捷键：K */
+    public static final KeyMapping SHOP_KEY = new KeyMapping(
+            "key.simukraftextra.shop",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_K,
             "key.categories.simukraftextra"
@@ -62,41 +56,11 @@ public class SimUKraftExtraClient {
 
     @SubscribeEvent
     static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
-        event.register(FEEDING_KEY);
-    }
-
-    @SubscribeEvent
-    static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(SimUKraftExtra.GRIM_REAPER.get(), GrimReaperRenderer::new);
-    }
-
-    @SubscribeEvent
-    static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
-        dispatcher.register(Commands.literal("tradeview")
-            .executes(context -> {
-                Minecraft minecraft = Minecraft.getInstance();
-                if (minecraft.player != null) {
-                    minecraft.setScreen(new TradeScreen());
-                }
-                return 1;
-            }));
+        event.register(SHOP_KEY);
     }
 
     @EventBusSubscriber(modid = SimUKraftExtra.MODID, value = Dist.CLIENT)
     public static class NeoForgeEvents {
-        @SubscribeEvent
-        public static void onClientTick(ClientTickEvent.Pre event) {
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.player == null) return;
-
-            if (FEEDING_KEY.consumeClick()) {
-                if (!minecraft.player.isDeadOrDying() && minecraft.screen == null) {
-                    minecraft.setScreen(new FeedingScreen());
-                }
-            }
-        }
-
         @SubscribeEvent
         public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
             Player player = event.getEntity();
@@ -111,6 +75,21 @@ public class SimUKraftExtraClient {
                 }
             }
         }
+
+        @SubscribeEvent
+        public static void onClientTick(ClientTickEvent.Post event) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.screen != null) return;
+
+            while (SHOP_KEY.consumeClick()) {
+                mc.setScreen(new ShopScreen());
+            }
+        }
+    }
+
+    @SubscribeEvent
+    static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(SimUKraftExtra.GRIM_REAPER.get(), GrimReaperRenderer::new);
     }
 
     public static class GrimReaperRenderer extends MobRenderer<GrimReaperEntity, PlayerModel<GrimReaperEntity>> {

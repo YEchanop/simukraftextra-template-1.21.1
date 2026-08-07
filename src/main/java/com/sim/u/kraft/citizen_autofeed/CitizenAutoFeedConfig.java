@@ -79,12 +79,17 @@ public class CitizenAutoFeedConfig {
             "minecraft:cooked_beef",
             "minecraft:cooked_porkchop",
             "minecraft:cooked_chicken",
+            "minecraft:cooked_mutton",
+            "minecraft:cooked_rabbit",
+            "minecraft:cooked_cod",
+            "minecraft:cooked_salmon",
             "minecraft:golden_carrot",
             "minecraft:apple",
             "minecraft:carrot",
             "minecraft:potato",
-            "minecraft:cooked_fish",
-            "minecraft:steak"
+            "minecraft:baked_potato",
+            "minecraft:beetroot",
+            "minecraft:cookie"
         ));
         config.hungerThreshold = 15.0;
         config.maxFoodCostPerCitizen = 5.0;

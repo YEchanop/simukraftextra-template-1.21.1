@@ -11,10 +11,16 @@ import common.cn.kafei.simukraft.building.BuildingTaskData;
 import common.cn.kafei.simukraft.building.BuildingTaskStatus;
 import common.cn.kafei.simukraft.building.PlacedBuildingRecord;
 import common.cn.kafei.simukraft.building.PlacedBuildingService;
+import common.cn.kafei.simukraft.city.CityChunkManager;
 import common.cn.kafei.simukraft.city.CityData;
 import common.cn.kafei.simukraft.city.CityMemberData;
 import common.cn.kafei.simukraft.city.CityPermissionLevel;
 import common.cn.kafei.simukraft.city.CityService;
+import common.cn.kafei.simukraft.city.group.CityGroupMessageService;
+import common.cn.kafei.simukraft.city.group.CityUserGroup;
+import common.cn.kafei.simukraft.city.group.CityUserGroupService;
+import common.cn.kafei.simukraft.network.city.chunk.CityChunkSyncService;
+import common.cn.kafei.simukraft.network.hud.HudSyncService;
 import common.cn.kafei.simukraft.city.poi.CityPoiData;
 import common.cn.kafei.simukraft.city.poi.CityPoiManager;
 import common.cn.kafei.simukraft.citizen.CitizenData;
@@ -183,6 +189,103 @@ public class SimuKraftCompat {
             SimUKraftExtra.LOGGER.warn("Failed to check member permission: {}", e.getMessage());
         }
         return false;
+    }
+
+    // ========== 城市操作方法（退出/删除/按名查找） ==========
+
+    public static Optional<CityInfo> findCityByName(ServerLevel level, String cityName) {
+        try {
+            Optional<CityData> opt = CityService.findCityByName(level, cityName);
+            if (opt.isPresent()) {
+                CityData cityData = opt.get();
+                return Optional.of(new CityInfo(cityData.cityId(), cityData.cityName()));
+            }
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("Failed to find city by name: {}", e.getMessage());
+        }
+        return Optional.empty();
+    }
+
+    public static boolean isMayor(ServerLevel level, UUID cityId, UUID playerId) {
+        try {
+            return CityService.hasPermission(level, cityId, playerId, CityPermissionLevel.MAYOR);
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("Failed to check mayor status: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean removePlayerFromCity(ServerLevel level, UUID cityId, UUID playerId) {
+        try {
+            return CityService.removePlayer(level, cityId, playerId, playerId);
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("Failed to remove player from city: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean deleteCity(ServerLevel level, UUID cityId, UUID operatorId) {
+        try {
+            return CityService.deleteCity(level, cityId, operatorId,
+                    CityChunkManager.get(level), CityPoiManager.get(level));
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("Failed to delete city: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    public static List<CityMemberInfo> getCityMembers(ServerLevel level, UUID cityId) {
+        List<CityMemberInfo> result = new ArrayList<>();
+        try {
+            Collection<CityMemberData> members = CityService.getMembers(level, cityId);
+            for (CityMemberData member : members) {
+                result.add(new CityMemberInfo(member.playerId(), member.playerName(), member.permissionLevel().name()));
+            }
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("Failed to get city members: {}", e.getMessage());
+        }
+        return result;
+    }
+
+    public static void syncHudToPlayer(net.minecraft.server.level.ServerPlayer player) {
+        try {
+            HudSyncService.syncToPlayer(player, true);
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("Failed to sync HUD to player: {}", e.getMessage());
+        }
+    }
+
+    public static void syncHudToCityGroup(ServerLevel level, UUID cityId, java.util.Collection<net.minecraft.server.level.ServerPlayer> players) {
+        try {
+            HudSyncService.syncResolvedGroup(players, true);
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("Failed to sync HUD to city group: {}", e.getMessage());
+        }
+    }
+
+    public static void notifyCityGroup(java.util.Collection<net.minecraft.server.level.ServerPlayer> players, net.minecraft.network.chat.Component message) {
+        try {
+            CityGroupMessageService.sendResolved(players, message, message, "info", null);
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("Failed to notify city group: {}", e.getMessage());
+        }
+    }
+
+    public static void syncChunksToAll(ServerLevel level) {
+        try {
+            CityChunkSyncService.syncToAll(level);
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("Failed to sync chunks: {}", e.getMessage());
+        }
+    }
+
+    public static java.util.List<net.minecraft.server.level.ServerPlayer> getOnlineCityMembers(ServerLevel level, UUID cityId) {
+        try {
+            return CityUserGroupService.onlinePlayers(level, CityUserGroup.members(cityId));
+        } catch (Exception e) {
+            SimUKraftExtra.LOGGER.warn("Failed to get online city members: {}", e.getMessage());
+            return java.util.Collections.emptyList();
+        }
     }
 
     public static List<CitizenInfo> listCitizensByCity(ServerLevel level, UUID cityId) {
@@ -742,6 +845,22 @@ public class SimuKraftCompat {
         public String cityName() {
             return cityName;
         }
+    }
+
+    public static class CityMemberInfo {
+        private final UUID playerId;
+        private final String playerName;
+        private final String permissionLevel;
+
+        public CityMemberInfo(UUID playerId, String playerName, String permissionLevel) {
+            this.playerId = playerId;
+            this.playerName = playerName;
+            this.permissionLevel = permissionLevel;
+        }
+
+        public UUID playerId() { return playerId; }
+        public String playerName() { return playerName; }
+        public String permissionLevel() { return permissionLevel; }
     }
 
     public static class BuildingInfo {

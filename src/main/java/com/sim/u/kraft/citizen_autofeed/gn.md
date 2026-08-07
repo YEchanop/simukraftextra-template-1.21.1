@@ -1,6 +1,6 @@
 # 市民自动喂食模块（citizen_autofeed）
 
-> 本文档由源码分析自动生成，涵盖模块概述、文件列表、核心流程、配置项、关键类与方法、调度机制及注意事项。
+> 本文档涵盖模块概述、文件列表、核心流程、配置项、关键类与方法、调度机制及注意事项。
 
 ---
 
@@ -12,6 +12,7 @@
 - **独立配置文件**：使用 `citizen_autofeed.json` 配置文件，支持运行时修改（无需重启）。
 - **优先使用配置食物列表**：优先从配置的食物列表中寻找最便宜的食物；若配置列表中无可用食物，则从商店所有物品中自动筛选食物。
 - **城市资金扣费**：购买食物通过 `withdrawCityFunds` 从城市金库扣款。
+- **花费上限控制**：通过 `maxFoodCostPerCitizen` 限制每个市民每次喂食的最大花费。
 - **双调度模式**：既可由独立的 `CitizenAutoFeedTickHandler` 监听 tick 事件，也可由统一的 `ScheduleManager` 调度。
 
 ---
@@ -39,7 +40,7 @@
 - 检查 `SimuKraftCompat.isSimuKraftLoaded()` 是否加载了主模组。
 
 ### 3.3 商店物品加载
-- 优先从配置的商店名（`config.getShopName()`）加载物品。
+- 优先从配置的商店名（`config.getShopName()`，默认 `"default"`）加载物品。
 - 若该商店为空，回退到 `"default"` 商店。
 - 若所有商店都为空，直接返回。
 
@@ -62,13 +63,14 @@
    - 计算饥饿缺口：`hungerNeeded = 20.0 - currentHunger`
    - 计算所需数量：`quantity = ceil(hungerNeeded / nutrition)`，其中 `nutrition` 是食物的营养值。
    - 限制数量：`min(quantity, maxBuyQuantity, 10)`，最多买 10 个。
-6. **检查城市资金**：若总花费 > 城市余额，按余额重新计算数量。
-7. **扣款**：调 `SimuKraftCompat.withdrawCityFunds(level, cityId, mayorPlayer, totalCost, "市民自动进食")`。
-8. **喂食**：调 `eatFood(level, citizenEntity, foodStack)`：
+6. **检查花费上限**：若总花费 > `maxFoodCostPerCitizen`（默认 5.0），按上限重新计算数量。
+7. **检查城市资金**：若总花费 > 城市余额，按余额重新计算数量。
+8. **扣款**：调 `SimuKraftCompat.withdrawCityFunds(level, cityId, mayorPlayer, totalCost, "市民自动进食")`。
+9. **喂食**：调 `eatFood(level, citizenEntity, foodStack)`：
    - 计算恢复的饥饿值：`hungerRecovered = nutrition * count`
    - 设置新饥饿值：`min(currentHunger + hungerRecovered, 20.0)`
    - 调 `SimuKraftCompat.setHungerAndSync(level, citizenEntity, newHunger)` 同步到客户端。
-9. **广播消息**：在聊天栏广播 `[市民自动进食] 市民名 在商店购买了 N 个食物名，城市支出 X 金币`。
+10. **广播消息**：在聊天栏广播 `[市民自动进食] 市民名 在商店购买了 N 个食物名，城市支出 X 金币`。
 
 ---
 
@@ -82,21 +84,26 @@
 | `shopName` | String | `"default"` | 购买食物的商店名称 |
 | `foodItems` | List\<String\> | 见下方 | 优先购买的食物列表（itemKey） |
 | `hungerThreshold` | Double | `15.0` | 饥饿值阈值（低于此值才喂食，满值为 20.0） |
-| `maxFoodCostPerCitizen` | Double | `5.0` | 每个市民每次最大食物花费 |
+| `maxFoodCostPerCitizen` | Double | `5.0` | 每个市民每次最大食物花费（已生效） |
 
-默认食物列表：
+默认食物列表（15种，均为 1.21.1 有效物品ID）：
 ```json
 [
   "minecraft:bread",
   "minecraft:cooked_beef",
   "minecraft:cooked_porkchop",
   "minecraft:cooked_chicken",
+  "minecraft:cooked_mutton",
+  "minecraft:cooked_rabbit",
+  "minecraft:cooked_cod",
+  "minecraft:cooked_salmon",
   "minecraft:golden_carrot",
   "minecraft:apple",
   "minecraft:carrot",
   "minecraft:potato",
-  "minecraft:cooked_fish",
-  "minecraft:steak"
+  "minecraft:baked_potato",
+  "minecraft:beetroot",
+  "minecraft:cookie"
 ]
 ```
 
@@ -111,7 +118,7 @@
 |---|---|
 | `feedCitizens(ServerLevel level)` | 入口。加载配置 → 加载商店 → 获取所有市民 → 逐个喂食。 |
 | `getAllCitizens(ServerLevel level)` | 三级 fallback 获取所有城市和市民列表。 |
-| `feedCitizen(level, citizen, shopItems, config)` | 单个市民喂食逻辑：检查饥饿 → 选择食物 → 扣款 → 喂食 → 广播。 |
+| `feedCitizen(level, citizen, shopItems, config)` | 单个市民喂食逻辑：检查饥饿 → 选择食物 → 限制花费 → 扣款 → 喂食 → 广播。 |
 | `findCheapestFood(shopItems, foodItemKeys)` | 从配置的食物列表中找最便宜的食物。 |
 | `findCheapestFoodFromAll(shopItems)` | 从商店所有物品中自动筛选食物（`getFoodProperties() != null`），找最便宜的。 |
 | `calculateNeededQuantity(hungerNeeded, foodItem)` | 根据饥饿缺口和食物营养值计算需要购买的数量。 |
@@ -140,7 +147,7 @@
 
 ## 6. 与主模组 SimuKraft 的交互
 
-通过 `com.sim.u.kraft.feeding.SimuKraftCompat` 反射调用主模组 API：
+通过 `com.sim.u.kraft.feeding.SimuKraftCompat` 调用主模组 API：
 
 | 方法 | 用途 |
 |---|---|
@@ -178,19 +185,21 @@
 
 3. **城市资金扣费**：购买食物从城市金库扣款，需要找到市长（`cityOwnerId`）作为 `actor`。若市长不在线，使用任意在线玩家作为 `actor`。若所有玩家都不在线，`actor` 为 `null`，扣款可能失败。
 
-4. **购买数量限制**：每次最多购买 10 个食物，且受 `maxBuyQuantity` 和城市余额限制。
+4. **购买数量限制**：每次最多购买 10 个食物，且受 `maxBuyQuantity`、`maxFoodCostPerCitizen` 和城市余额三重限制。
 
 5. **饥饿值同步**：喂食后通过 `SimuKraftCompat.setHungerAndSync` 同步饥饿值到客户端，确保市民状态栏立即更新。
 
 6. **配置文件独立**：本模块使用独立的 JSON 配置文件（`citizen_autofeed.json`），不与 NeoForge 的 `ModConfigSpec` 共用。修改后自动保存，无需重启游戏。
 
-7. **`maxFoodCostPerCitizen` 配置未使用**：配置中定义了 `maxFoodCostPerCitizen`（默认 5.0），但代码中实际未使用此限制。当前仅通过 `maxBuyQuantity` 和数量上限（10）间接控制花费。
+7. **`maxFoodCostPerCitizen` 已生效**：配置中定义了 `maxFoodCostPerCitizen`（默认 5.0），在购买数量计算后、城市余额检查前生效。若总花费超过此上限，会按上限重新计算购买数量。
 
 8. **日志量较大**：`CitizenAutoFeedService` 在 INFO 级别打印了大量调试信息（每个市民的饥饿值、城市余额、购买结果等）。生产环境若日志过大，可考虑调整日志级别。
 
 9. **`CitizenAutoFeedTickHandler` 已弃用**：当前调度由 `ScheduleManager` 统一管理，TickHandler 仅作为备用代码保留。若需启用，需在 `SimUKraftExtra` 中注册到事件总线。
 
 10. **`CitizenAutoFeedConfig` 的 `save()` 调用频率**：每个 setter 方法都调用了 `save()`，频繁修改配置会导致频繁磁盘写入。建议批量修改时手动调用 `save()`。
+
+11. **无距离限制，依赖区块加载**：`findCitizenEntity` 通过 `level.getEntity(citizenId)` 按UUID直接查找（O(1)索引查询），不涉及距离计算。只要市民实体在主世界已加载的区块中，就能找到并喂食。若市民所在区块未加载（玩家远离），`findCitizenEntity` 返回 `null`，该市民会被跳过。下界/末地的市民不会被处理（代码只传入 `overworld`）。
 
 ---
 
@@ -202,8 +211,9 @@ SimUKraftExtra (主类)
  ├── scheduler.ScheduleManager                 # 统一调度
  │     └── CitizenAutoFeedService.feedCitizens()
  ├── citizen_autofeed.CitizenAutoFeedService   # 喂食核心服务
+ │
  │     ├── CitizenAutoFeedConfig                # 独立配置文件
  │     ├── shop.ShopService / ShopItem          # 商店购买
- │     └── feeding.SimuKraftCompat              # 反射主模组
+ │     └── feeding.SimuKraftCompat              # 主模组兼容层
  └── citizen_autofeed.CitizenAutoFeedTickHandler  # (备用) Tick 事件处理器
 ```

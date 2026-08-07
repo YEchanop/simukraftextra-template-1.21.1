@@ -119,7 +119,7 @@ configurations {
 
 dependencies {
     // 主模组 API（编译时需要，运行时由主模组提供）
-    def simukraftJar = file("C:/Users/n/Desktop/2026420/New-Simukraft-1.21.1/build/libs/New-Sim-U-Kraft-2.1.0-pre-3-neoforge-1.21.1.jar")
+    def simukraftJar = file("C:/Users/n/Desktop/2026420/New-Simukraft-1.21.1/build/libs/New-Sim-U-Kraft-2.1.0-pre-5-neoforge-1.21.1.jar")
     if (simukraftJar.exists()) {
         compileOnly files(simukraftJar)
     }

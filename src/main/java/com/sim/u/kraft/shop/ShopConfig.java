@@ -428,16 +428,16 @@ public class ShopConfig {
 
         // 矿石类方块单独设置高价，防止玩家恶意刷矿
         java.util.Map<String, Double> preciousBlockPrices = new java.util.HashMap<>();
-        preciousBlockPrices.put("minecraft:iron_block", 0.09);      // 9个铁锭
-        preciousBlockPrices.put("minecraft:gold_block", 0.81);      // 9个金锭
-        preciousBlockPrices.put("minecraft:diamond_block", 8.1);    // 9个钻石
-        preciousBlockPrices.put("minecraft:emerald_block", 8.1);    // 9个绿宝石
-        preciousBlockPrices.put("minecraft:netherite_block", 81.0); // 9个下界合金锭（极高价值）
-        preciousBlockPrices.put("minecraft:coal_block", 0.09);      // 9个煤炭
-        preciousBlockPrices.put("minecraft:redstone_block", 0.81);  // 9个红石
-        preciousBlockPrices.put("minecraft:lapis_block", 0.81);     // 9个青金石
+       // preciousBlockPrices.put("minecraft:iron_block", 0.09);      // 9个铁锭
+       // preciousBlockPrices.put("minecraft:gold_block", 0.81);      // 9个金锭
+       //preciousBlockPrices.put("minecraft:diamond_block", 8.1);    // 9个钻石
+       // preciousBlockPrices.put("minecraft:emerald_block", 8.1);    // 9个绿宝石
+       // preciousBlockPrices.put("minecraft:netherite_block", 81.0); // 9个下界合金锭（极高价值）
+       // preciousBlockPrices.put("minecraft:coal_block", 0.09);      // 9个煤炭
+       // preciousBlockPrices.put("minecraft:redstone_block", 0.81);  // 9个红石
+       // preciousBlockPrices.put("minecraft:lapis_block", 0.81);     // 9个青金石
         preciousBlockPrices.put("minecraft:quartz_block", 0.09);    // 9个石英
-        preciousBlockPrices.put("minecraft:copper_block", 0.09);    // 9个铜锭
+       // preciousBlockPrices.put("minecraft:copper_block", 0.09);    // 9个铜锭
         preciousBlockPrices.put("minecraft:exposed_copper", 0.09);
         preciousBlockPrices.put("minecraft:weathered_copper", 0.09);
         preciousBlockPrices.put("minecraft:oxidized_copper", 0.09);

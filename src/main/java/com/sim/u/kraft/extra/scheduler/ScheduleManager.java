@@ -4,8 +4,6 @@ import com.sim.u.kraft.extra.Config;
 import com.sim.u.kraft.extra.SimUKraftExtra;
 import com.sim.u.kraft.builder_supply.BuilderSupplyTickHandler;
 import com.sim.u.kraft.citizen_autofeed.CitizenAutoFeedService;
-import com.sim.u.kraft.economy.market.MarketService;
-import com.sim.u.kraft.economy.stock.StockService;
 import com.sim.u.kraft.feeding.SimuKraftCompat;
 import com.sim.u.kraft.shop.ShopConfig;
 import com.sim.u.kraft.shop.ShopItem;
@@ -41,21 +39,15 @@ public class ScheduleManager {
     private static final long TASK_CHECK_INTERVAL = 200L;
     /** 商店缓存有效期：12000 tick (10分钟)，商店数据变化不频繁 */
     private static final long SHOP_CACHE_TTL = 12000L;
-    /** 股票价格更新间隔：24000 tick (1游戏日) */
-    private static final long STOCK_UPDATE_INTERVAL = 24000L;
     /** 重操作冷却期：任意重操作后 20 tick 内不执行其他重操作，防止挤在一起 */
     private static final long HEAVY_TASK_COOLDOWN = 20L;
 
     /** 交错偏移量：各功能错开执行，避免同 tick 峰值 */
     private static final long FEED_OFFSET = 0L;
-    private static final long STOCK_OFFSET = 500L;
-    private static final long AUCTION_OFFSET = 1000L;
     private static final long TASK_CHECK_OFFSET = 100L;
 
     private long lastFeedTick = -FEED_INTERVAL;
     private long lastTaskCheckTick = -TASK_CHECK_OFFSET;
-    private long lastStockUpdateTick = -STOCK_OFFSET;
-    private long lastAuctionCheckTick = -AUCTION_OFFSET;
 
     private final BuilderSupplyTickHandler builderSupplyHandler = new BuilderSupplyTickHandler();
 
@@ -168,34 +160,6 @@ public class ScheduleManager {
                 feedRunning = false;
             }
             return; // 本 tick 不再执行其他重操作
-        }
-
-        // ======== 股票价格每日更新 ========
-        if (!inCooldown && !heavyTaskThisTick && Config.ENABLE_STOCK_SYSTEM.get()
-                && currentTick - lastStockUpdateTick >= STOCK_UPDATE_INTERVAL
-                && (currentTick + STOCK_OFFSET) % 1000 == 0) {
-            lastStockUpdateTick = currentTick;
-            lastHeavyTaskTick = currentTick;
-            heavyTaskThisTick = true;
-            try {
-                StockService.updateDailyPrices(event.getServer().overworld());
-            } catch (Exception e) {
-                SimUKraftExtra.LOGGER.warn("[Schedule] 股票价格更新异常: {}", e.getMessage());
-            }
-            return;
-        }
-
-        // ======== 拍卖到期检查 ========
-        if (!heavyTaskThisTick && Config.ENABLE_AUCTION.get()
-                && currentTick - lastAuctionCheckTick >= Config.AUCTION_END_CHECK_INTERVAL.get()
-                && (currentTick + AUCTION_OFFSET) % 200 == 0) {
-            lastAuctionCheckTick = currentTick;
-            // 拍卖检查通常很快，不标记为 heavyTask
-            try {
-                MarketService.checkExpiredAuctions(event.getServer().overworld());
-            } catch (Exception e) {
-                SimUKraftExtra.LOGGER.warn("[Schedule] 拍卖到期检查异常: {}", e.getMessage());
-            }
         }
 
         // ======== 建造供应：检测到新建筑任务时触发（检测和供应拆分到不同 tick） ========
