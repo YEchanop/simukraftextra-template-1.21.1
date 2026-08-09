@@ -112,16 +112,6 @@
   "command.simukraftextra.builder_supply.error": "§cMaterial supply failed: %s",
   "command.simukraftextra.builder_supply.status_header": "§6Active build tasks: %d",
 
-  "block.simukraftextra.death_chest": "Death Chest",
-  "block.simukraftextra.resurrection_doll": "Resurrection Doll",
-  "item.simukraftextra.resurrection_wand": "Resurrection Wand",
-  "item.simukraftextra.resurrection_doll.named": "%s (%s, Level %d)",
-  "entity.simukraftextra.grim_reaper": "Grim Reaper",
-
-  "message.simukraftextra.resurrection.not_dead": "This citizen is not dead, cannot be resurrected",
-  "message.simukraftextra.resurrection.success": "Successfully resurrected citizen %s",
-  "message.simukraftextra.citizen.death_chest": "Citizen %s has died, death chest at (%d, %d, %d)",
-
   "gui.npc.gender.male": "Male",
   "gui.npc.gender.female": "Female",
 

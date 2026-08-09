@@ -112,16 +112,6 @@
   "command.simukraftextra.builder_supply.error": "§c材料供应失败: %s",
   "command.simukraftextra.builder_supply.status_header": "§6当前活跃建造任务: %d 个",
 
-  "block.simukraftextra.death_chest": "死亡箱子",
-  "block.simukraftextra.resurrection_doll": "复活玩具",
-  "item.simukraftextra.resurrection_wand": "复活权杖",
-  "item.simukraftextra.resurrection_doll.named": "%s（%s，等级 %d）",
-  "entity.simukraftextra.grim_reaper": "死神",
-
-  "message.simukraftextra.resurrection.not_dead": "该市民还未死亡，无法复活",
-  "message.simukraftextra.resurrection.success": "成功复活市民 %s",
-  "message.simukraftextra.citizen.death_chest": "市民 %s 已死亡，死亡箱子位于 (%d, %d, %d)",
-
   "gui.npc.gender.male": "男",
   "gui.npc.gender.female": "女",
 

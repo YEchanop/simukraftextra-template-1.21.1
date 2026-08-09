@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:entity/player",
-  "textures": {
-    "skin": "simukraftextra:textures/entity/grim_reaper/grim_reaper.png"
-  }
-}

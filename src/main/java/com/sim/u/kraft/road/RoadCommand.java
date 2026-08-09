@@ -77,7 +77,7 @@ public class RoadCommand {
         }
 
         BlockPos origin = player.blockPosition();
-        boolean success = com.sim.u.kraft.feeding.SimuKraftCompat.createRoadBuildTask(
+        boolean success = RoadBuildService.createRoad(
                 player, template, origin, dir, length,
                 SlopeMode.FLAT, 0, CurveMode.STRAIGHT, 0, 0);
 

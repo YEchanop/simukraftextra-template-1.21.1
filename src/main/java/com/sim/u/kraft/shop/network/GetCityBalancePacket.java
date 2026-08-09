@@ -1,15 +1,13 @@
 package com.sim.u.kraft.shop.network;
 
+import com.sim.u.kraft.economy.EconomyService;
 import com.sim.u.kraft.extra.SimUKraftExtra;
-import com.sim.u.kraft.feeding.SimuKraftCompat;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import java.util.Optional;
 
 
 public record GetCityBalancePacket() implements CustomPacketPayload {
@@ -30,11 +28,7 @@ public record GetCityBalancePacket() implements CustomPacketPayload {
             if (player == null) return;
 
             try {
-                double balance = 0;
-                Optional<SimuKraftCompat.CityInfo> cityOpt = SimuKraftCompat.findPlayerCity(player.serverLevel(), player.getUUID());
-                if (cityOpt.isPresent()) {
-                    balance = SimuKraftCompat.getCityBalance(player.serverLevel(), cityOpt.get().cityId());
-                }
+                double balance = EconomyService.getBalance(player);
                 CityBalancePacket.sendToClient(player, balance);
             } catch (Exception e) {
                 CityBalancePacket.sendToClient(player, 0);

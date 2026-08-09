@@ -1,6 +1,6 @@
 package com.sim.u.kraft.shop;
 
-import com.sim.u.kraft.feeding.SimuKraftCompat;
+import com.sim.u.kraft.economy.EconomyService;
 import com.sim.u.kraft.extra.SimUKraftExtra;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -8,7 +8,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public class ShopService {
@@ -66,19 +65,13 @@ public class ShopService {
             return new BuyResult(false, "您没有购买此物品的权限", 0);
         }
 
-        Optional<SimuKraftCompat.CityInfo> cityOpt = SimuKraftCompat.findPlayerCity(player.serverLevel(), player.getUUID());
-        if (cityOpt.isEmpty()) {
-            return new BuyResult(false, "您未加入任何城市", 0);
-        }
-
-        SimuKraftCompat.CityInfo city = cityOpt.get();
-        double balance = SimuKraftCompat.getCityBalance(player.serverLevel(), city.cityId());
+        double balance = EconomyService.getBalance(player);
 
         if (balance < totalPrice) {
-            return new BuyResult(false, "您的城市资金不足", 0);
+            return new BuyResult(false, "您的余额不足", 0);
         }
 
-        boolean withdrawSuccess = SimuKraftCompat.withdrawCityFunds(player.serverLevel(), city.cityId(), player, totalPrice, "购买商店物品");
+        boolean withdrawSuccess = EconomyService.withdraw(player, totalPrice, "购买商店物品");
         if (!withdrawSuccess) {
             return new BuyResult(false, "扣款失败", 0);
         }
@@ -91,12 +84,12 @@ public class ShopService {
         }
 
         SimUKraftExtra.LOGGER.info("商店购买: {} ({}) 购买 {} x {} @ {} 金币",
-                player.getName().getString(), city.cityName(), quantity, shopItem.getItemName(), totalPrice);
+                player.getName().getString(), player.getName().getString(), quantity, shopItem.getItemName(), totalPrice);
 
         return new BuyResult(true, null, totalPrice);
     }
 
-    public static BuyResult buyItemForCity(ServerLevel level, UUID cityId, String cityName, ShopItem shopItem, int quantity) {
+    public static BuyResult buyItemForPlayer(ServerLevel level, UUID playerId, ShopItem shopItem, int quantity) {
         if (quantity <= 0) {
             return new BuyResult(false, "购买数量必须大于0", 0);
         }
@@ -108,18 +101,18 @@ public class ShopService {
             return new BuyResult(false, "该物品不支持购买或价格无效", 0);
         }
 
-        double balance = SimuKraftCompat.getCityBalance(level, cityId);
+        double balance = EconomyService.getBalance(level, playerId);
         if (balance < totalPrice) {
-            return new BuyResult(false, "城市资金不足", 0);
+            return new BuyResult(false, "余额不足", 0);
         }
 
-        boolean withdrawSuccess = SimuKraftCompat.withdrawCityFunds(level, cityId, null, totalPrice, "自动购买建造材料");
+        boolean withdrawSuccess = EconomyService.withdraw(level, playerId, totalPrice, "自动购买建造材料");
         if (!withdrawSuccess) {
             return new BuyResult(false, "扣款失败", 0);
         }
 
         SimUKraftExtra.LOGGER.info("自动购买建造材料: ({}) 购买 {} x {} @ {} 金币",
-                cityName != null ? cityName : cityId, quantity, shopItem.getItemName(), totalPrice);
+                playerId, quantity, shopItem.getItemName(), totalPrice);
 
         return new BuyResult(true, null, totalPrice);
     }
@@ -179,20 +172,10 @@ public class ShopService {
             }
         }
 
-        Optional<SimuKraftCompat.CityInfo> cityOpt = SimuKraftCompat.findPlayerCity(player.serverLevel(), player.getUUID());
-        if (cityOpt.isEmpty()) {
-            return new SellResult(false, "您未加入任何城市", 0);
-        }
-
-        SimuKraftCompat.CityInfo city = cityOpt.get();
-
-        boolean depositSuccess = SimuKraftCompat.depositCityFunds(player.serverLevel(), city.cityId(), player, totalPrice, "出售商店物品");
-        if (!depositSuccess) {
-            return new SellResult(false, "收款失败", 0);
-        }
+        EconomyService.deposit(player, totalPrice, "出售商店物品");
 
         SimUKraftExtra.LOGGER.info("商店出售: {} ({}) 出售 {} x {} @ {} 金币",
-                player.getName().getString(), city.cityName(), quantity, shopItem.getItemName(), totalPrice);
+                player.getName().getString(), player.getName().getString(), quantity, shopItem.getItemName(), totalPrice);
 
         return new SellResult(true, null, totalPrice);
     }

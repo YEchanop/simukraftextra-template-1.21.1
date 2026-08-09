@@ -1,8 +1,8 @@
 package com.sim.u.kraft.road.network;
 
 import com.sim.u.kraft.extra.SimUKraftExtra;
-import com.sim.u.kraft.feeding.SimuKraftCompat;
 import com.sim.u.kraft.road.CurveMode;
+import com.sim.u.kraft.road.RoadBuildService;
 import com.sim.u.kraft.road.RoadTemplate;
 import com.sim.u.kraft.road.RoadTemplateManager;
 import com.sim.u.kraft.road.SlopeMode;
@@ -75,7 +75,7 @@ public record CreateRoadTaskPacket(
             SlopeMode slope = SlopeMode.valueOf(pkt.slopeMode());
             CurveMode curve = CurveMode.valueOf(pkt.curveMode());
 
-            boolean success = SimuKraftCompat.createRoadBuildTask(
+            boolean success = RoadBuildService.createRoad(
                     player, template, origin, dir, pkt.length(),
                     slope, pkt.slopeAngle(), curve, pkt.curvature(), pkt.arcRadius());
 

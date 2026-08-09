@@ -51,42 +51,6 @@ public class ModNetwork {
             );
 
             registrar.playToServer(
-                    RenameCitizenPacket.TYPE,
-                    RenameCitizenPacket.STREAM_CODEC,
-                    RenameCitizenPacket::handle
-            );
-
-            registrar.playToServer(
-                    RequestCitizenListPacket.TYPE,
-                    RequestCitizenListPacket.STREAM_CODEC,
-                    RequestCitizenListPacket::handle
-            );
-
-            registrar.playToClient(
-                    CitizenListPacket.TYPE,
-                    CitizenListPacket.STREAM_CODEC,
-                    new DirectionalPayloadHandler<>(
-                            (payload, context) -> context.enqueueWork(() -> CitizenListPacket.handle(payload, context)),
-                            (payload, context) -> {}
-                    )
-            );
-
-            registrar.playToServer(
-                    RequestAutoFeedStatusPacket.TYPE,
-                    RequestAutoFeedStatusPacket.STREAM_CODEC,
-                    RequestAutoFeedStatusPacket::handle
-            );
-
-            registrar.playToClient(
-                    AutoFeedStatusPacket.TYPE,
-                    AutoFeedStatusPacket.STREAM_CODEC,
-                    new DirectionalPayloadHandler<>(
-                            (payload, context) -> context.enqueueWork(() -> AutoFeedStatusPacket.handle(payload, context)),
-                            (payload, context) -> {}
-                    )
-            );
-
-            registrar.playToServer(
                     com.sim.u.kraft.road.network.CreateRoadTaskPacket.TYPE,
                     com.sim.u.kraft.road.network.CreateRoadTaskPacket.STREAM_CODEC,
                     com.sim.u.kraft.road.network.CreateRoadTaskPacket::handle

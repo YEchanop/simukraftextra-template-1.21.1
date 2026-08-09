@@ -1,5 +1,6 @@
 package com.sim.u.kraft.road;
 
+import com.sim.u.kraft.economy.EconomyService;
 import com.sim.u.kraft.extra.SimUKraftExtra;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -21,7 +22,7 @@ public class RoadUndoStack {
             String description,
             Map<BlockPos, BlockState> placedBlocks,
             Map<BlockPos, BlockState> overwrittenBlocks,
-            UUID cityId,
+            UUID playerId,
             double baseCost,
             double materialCost,
             Map<Item, Integer> playerMaterialsConsumed
@@ -41,14 +42,13 @@ public class RoadUndoStack {
     public static void push(ServerPlayer player, String description,
                             Map<BlockPos, BlockState> placedBlocks,
                             Map<BlockPos, BlockState> overwrittenBlocks,
-                            UUID cityId, double baseCost, double materialCost,
+                            UUID playerId, double baseCost, double materialCost,
                             Map<Item, Integer> playerMaterialsConsumed) {
-        UUID playerId = player.getUUID();
         PlayerUndoState state = playerStates.computeIfAbsent(playerId, k -> new PlayerUndoState());
 
         state.undoStack.addFirst(new UndoEntry(description,
                 Map.copyOf(placedBlocks), Map.copyOf(overwrittenBlocks),
-                cityId, baseCost, materialCost,
+                playerId, baseCost, materialCost,
                 playerMaterialsConsumed != null ? Map.copyOf(playerMaterialsConsumed) : Map.of()));
 
         while (state.undoStack.size() > DEFAULT_MAX_DEPTH) {
@@ -117,7 +117,7 @@ public class RoadUndoStack {
         }
     }
 
-    private static RepairResult repairMismatches(ServerLevel level, UUID playerId, UUID cityId,
+    private static RepairResult repairMismatches(ServerLevel level, UUID playerId,
                                                   List<Map.Entry<BlockPos, BlockState>> mismatches) {
         if (mismatches.isEmpty()) return new RepairResult(true, 0, 0, null);
 
@@ -125,15 +125,9 @@ public class RoadUndoStack {
         double repairCost = 0;
 
         if (!itemNeeds.isEmpty()) {
-            if (cityId == null) {
-                return new RepairResult(false, 0, 0, "无法找到城市信息以购买补充方块");
+            if (playerId == null) {
+                return new RepairResult(false, 0, 0, "无法找到玩家信息以购买补充方块");
             }
-            Optional<com.sim.u.kraft.feeding.SimuKraftCompat.CityInfo> cityOpt =
-                    com.sim.u.kraft.feeding.SimuKraftCompat.findPlayerCity(level, playerId);
-            if (cityOpt.isEmpty()) {
-                return new RepairResult(false, 0, 0, "无法找到城市信息以购买补充方块");
-            }
-            String cityName = cityOpt.get().cityName();
 
             try {
                 java.util.List<com.sim.u.kraft.shop.ShopItem> shopItems =
@@ -151,7 +145,7 @@ public class RoadUndoStack {
                                 "商店未上架补充材料: " + itemKey + "，无法购买");
                     }
                     com.sim.u.kraft.shop.ShopService.BuyResult result =
-                            com.sim.u.kraft.shop.ShopService.buyItemForCity(level, cityId, cityName, shopItem, entry.getValue());
+                            com.sim.u.kraft.shop.ShopService.buyItemForPlayer(level, playerId, shopItem, entry.getValue());
                     if (!result.success()) {
                         return new RepairResult(false, 0, repairCost,
                                 "购买补充材料失败(" + itemKey + "×" + entry.getValue() + "): " + result.errorMessage());
@@ -188,7 +182,7 @@ public class RoadUndoStack {
         double repairCost = 0;
 
         if (!mismatches.isEmpty()) {
-            RepairResult rr = repairMismatches(level, playerId, entry.cityId(), mismatches);
+            RepairResult rr = repairMismatches(level, entry.playerId(), mismatches);
             if (!rr.success) {
                 String reason = String.format("建筑有 %d 个方块缺失/被改动，且补充失败: %s",
                         mismatches.size(), rr.error);
@@ -213,18 +207,14 @@ public class RoadUndoStack {
 
         // 2. 返还金币（基础费 + 材料购买费 - 补充材料费）
         double refund = entry.totalCost() - repairCost;
-        if (entry.cityId() != null) {
+        if (entry.playerId() != null) {
             if (refund > 0) {
-                boolean refunded = com.sim.u.kraft.feeding.SimuKraftCompat.depositCityFunds(
-                        level, entry.cityId(), player, refund, "撤销道路建造(退款)");
-                if (refunded) {
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                            "§a已返还道路建造费用: ￥" + String.format("%.1f", refund)
-                                    + (repairCost > 0 ? "（已扣除补充费 ￥" + String.format("%.1f", repairCost) + "）" : "")));
-                }
+                EconomyService.deposit(player, refund, "撤销道路建造(退款)");
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "§a已返还道路建造费用: ￥" + String.format("%.1f", refund)
+                                + (repairCost > 0 ? "（已扣除补充费 ￥" + String.format("%.1f", repairCost) + "）" : "")));
             } else if (refund < 0) {
-                boolean deducted = com.sim.u.kraft.feeding.SimuKraftCompat.withdrawCityFunds(
-                        level, entry.cityId(), player, -refund, "撤销道路建造(补差)");
+                boolean deducted = EconomyService.withdraw(player, -refund, "撤销道路建造(补差)");
                 if (deducted) {
                     player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             "§c补充费用高于建造费，已额外扣除: ￥" + String.format("%.1f", -refund)));
