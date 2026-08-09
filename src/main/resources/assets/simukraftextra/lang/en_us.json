@@ -243,6 +243,7 @@
   "screen.simukraftextra.road_category.bridge": "Bridge",
 
   "key.simukraftextra.road.template_select": "Road Select Template",
+  "key.simukraftextra.road.undo": "Road Undo",
 
   "button.simukraftextra.road_preview": "Preview",
   "button.simukraftextra.road_confirm": "Confirm Build",

@@ -1354,8 +1354,13 @@ public class SimuKraftCompat {
                 return false;
             }
 
+            UUID cityId = null;
+            double baseCost = 0;
+            double materialCost = 0;
+            java.util.Map<Item, Integer> playerMaterialsConsumed = new java.util.HashMap<>();
+
             // 模板基础价格扣款
-            double baseCost = template.amount() * length;
+            baseCost = template.amount() * length;
             if (baseCost > 0) {
                 Optional<CityInfo> cityOpt = findPlayerCity(level, player.getUUID());
                 if (cityOpt.isEmpty()) {
@@ -1364,6 +1369,7 @@ public class SimuKraftCompat {
                     return false;
                 }
                 CityInfo city = cityOpt.get();
+                cityId = city.cityId();
                 boolean deducted = SimuKraftCompat.withdrawCityFunds(level, city.cityId(), player, baseCost, "道路建造(基础价)");
                 if (!deducted) {
                     player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("command.simukraftextra.road.insufficient_funds", baseCost)
@@ -1387,11 +1393,17 @@ public class SimuKraftCompat {
                         return false;
                     }
                     CityInfo city = cityOpt.get();
-                    boolean purchaseOk = purchaseRoadMaterials(level, city.cityId(), city.cityName(), materials);
-                    if (!purchaseOk) {
+                    if (cityId == null) cityId = city.cityId();
+                    PurchaseResult pr = purchaseRoadMaterials(level, city.cityId(), city.cityName(), materials);
+                    if (!pr.success) {
                         player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("command.simukraftextra.road.material_purchase_failed")
                                 .withStyle(net.minecraft.ChatFormatting.RED));
                         return false;
+                    }
+                    materialCost = pr.totalCost;
+                    if (materialCost > 0) {
+                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                                "§a扣除材料购买费用: ￥" + String.format("%.1f", materialCost)));
                     }
                 } else {
                     // 检查玩家背包是否有足够材料
@@ -1401,16 +1413,28 @@ public class SimuKraftCompat {
                                 .withStyle(net.minecraft.ChatFormatting.RED));
                         return false;
                     }
-                    consumePlayerMaterials(player, materials);
+                    playerMaterialsConsumed = consumePlayerMaterials(player, materials);
                 }
             }
+
+            Map<BlockPos, net.minecraft.world.level.block.state.BlockState> originalStates =
+                    com.sim.u.kraft.road.RoadUndoStack.captureOriginalStates(level, blocks.keySet());
 
             for (java.util.Map.Entry<BlockPos, net.minecraft.world.level.block.state.BlockState> entry : blocks.entrySet()) {
                 level.setBlock(entry.getKey(), entry.getValue(), 3);
             }
 
-            SimUKraftExtra.LOGGER.info("[RoadBuild] 道路建造完成: 模板={}, 方向={}, 长度={}, 方块数={}",
-                    template.id(), direction.getName(), length, blocks.size());
+            String desc = String.format("道路生成: %s %d格 (%d方块)", template.displayName(), length, blocks.size());
+            com.sim.u.kraft.road.RoadUndoStack.push(player, desc, blocks, originalStates,
+                    cityId, baseCost, materialCost, playerMaterialsConsumed);
+
+            // 同步撤销状态给客户端
+            boolean canUndo = com.sim.u.kraft.road.RoadUndoStack.canUndo(player);
+            String undoDesc = com.sim.u.kraft.road.RoadUndoStack.getUndoDescription(player);
+            player.connection.send(new com.sim.u.kraft.road.network.RoadUndoStatePacket(canUndo, undoDesc));
+
+            SimUKraftExtra.LOGGER.info("[RoadBuild] 道路建造完成: 模板={}, 方向={}, 长度={}, 方块数={}, 基础费={}, 材料费={}",
+                    template.id(), direction.getName(), length, blocks.size(), baseCost, materialCost);
             return true;
 
         } catch (Exception e) {
@@ -1419,9 +1443,19 @@ public class SimuKraftCompat {
         }
     }
 
-    private static boolean purchaseRoadMaterials(ServerLevel level, java.util.UUID cityId, String cityName,
+    private static class PurchaseResult {
+        final boolean success;
+        final double totalCost;
+        PurchaseResult(boolean success, double totalCost) {
+            this.success = success;
+            this.totalCost = totalCost;
+        }
+    }
+
+    private static PurchaseResult purchaseRoadMaterials(ServerLevel level, java.util.UUID cityId, String cityName,
                                                    java.util.Map<Item, Integer> materials) {
-        if (materials == null || materials.isEmpty()) return true;
+        if (materials == null || materials.isEmpty()) return new PurchaseResult(true, 0);
+        double totalCost = 0;
         try {
             java.util.List<com.sim.u.kraft.shop.ShopItem> shopItems = com.sim.u.kraft.shop.ShopConfig.loadShop("default");
             java.util.Map<String, com.sim.u.kraft.shop.ShopItem> shopItemMap = new java.util.HashMap<>();
@@ -1441,13 +1475,14 @@ public class SimuKraftCompat {
                 if (!result.success()) {
                     SimUKraftExtra.LOGGER.warn("[RoadBuild] 购买材料失败: {} x {}, 原因: {}",
                             itemKey, entry.getValue(), result.errorMessage());
-                    return false;
+                    return new PurchaseResult(false, totalCost);
                 }
+                totalCost += shopItem.buyPrice() * entry.getValue();
             }
-            return true;
+            return new PurchaseResult(true, totalCost);
         } catch (Exception e) {
             SimUKraftExtra.LOGGER.warn("[RoadBuild] 购买道路材料异常: {}", e.getMessage());
-            return false;
+            return new PurchaseResult(false, totalCost);
         }
     }
 
@@ -1469,10 +1504,12 @@ public class SimuKraftCompat {
         return null;
     }
 
-    private static void consumePlayerMaterials(ServerPlayer player, java.util.Map<Item, Integer> materials) {
-        if (materials == null || materials.isEmpty()) return;
+    private static java.util.Map<Item, Integer> consumePlayerMaterials(ServerPlayer player, java.util.Map<Item, Integer> materials) {
+        java.util.Map<Item, Integer> consumed = new java.util.HashMap<>();
+        if (materials == null || materials.isEmpty()) return consumed;
         for (java.util.Map.Entry<Item, Integer> entry : materials.entrySet()) {
             int remaining = entry.getValue();
+            int startedRemaining = remaining;
             for (int i = 0; i < player.getInventory().getContainerSize() && remaining > 0; i++) {
                 ItemStack stack = player.getInventory().getItem(i);
                 if (!stack.isEmpty() && stack.is(entry.getKey())) {
@@ -1481,6 +1518,11 @@ public class SimuKraftCompat {
                     remaining -= take;
                 }
             }
+            int actuallyConsumed = startedRemaining - remaining;
+            if (actuallyConsumed > 0) {
+                consumed.put(entry.getKey(), actuallyConsumed);
+            }
         }
+        return consumed;
     }
 }

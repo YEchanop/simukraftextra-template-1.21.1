@@ -246,6 +246,7 @@
   "screen.simukraftextra.road_category.custom": "自定义",
 
   "key.simukraftextra.road.template_select": "道路 选择模板",
+  "key.simukraftextra.road.undo": "道路 撤销",
 
   "button.simukraftextra.road_preview": "预览",
   "button.simukraftextra.road_confirm": "确认建造",

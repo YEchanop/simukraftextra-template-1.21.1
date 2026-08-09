@@ -91,5 +91,20 @@ public class ModNetwork {
                     com.sim.u.kraft.road.network.CreateRoadTaskPacket.STREAM_CODEC,
                     com.sim.u.kraft.road.network.CreateRoadTaskPacket::handle
             );
+
+            registrar.playToServer(
+                    com.sim.u.kraft.road.network.RoadUndoPacket.TYPE,
+                    com.sim.u.kraft.road.network.RoadUndoPacket.STREAM_CODEC,
+                    com.sim.u.kraft.road.network.RoadUndoPacket::handle
+            );
+
+            registrar.playToClient(
+                    com.sim.u.kraft.road.network.RoadUndoStatePacket.TYPE,
+                    com.sim.u.kraft.road.network.RoadUndoStatePacket.STREAM_CODEC,
+                    new DirectionalPayloadHandler<>(
+                            (payload, context) -> context.enqueueWork(() -> com.sim.u.kraft.road.network.RoadUndoStatePacket.handle(payload, context)),
+                            (payload, context) -> {}
+                    )
+            );
     }
 }

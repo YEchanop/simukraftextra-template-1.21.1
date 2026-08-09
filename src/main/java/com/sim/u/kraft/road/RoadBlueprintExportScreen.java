@@ -133,6 +133,7 @@ public class RoadBlueprintExportScreen extends Screen {
     private Button selectAllBtn, invertBtn;
     private Button batchExportBtn;
     private Button saveBtn, cancelBtn;
+    private Button undoBtn;
     private Button newTemplateBtn;
     private Button deleteBtn;
     private Button duplicateBtn;
@@ -226,11 +227,11 @@ public class RoadBlueprintExportScreen extends Screen {
 
         final int gap = 4;
 
-        // ============= 底部栏布局：左组 3 个 + 中间文字 + 右组 8 个 =============
-        // 先按"文字宽 + 8 padding"计算按钮合理宽度，gap=4
-        int wBack    = Math.min(68, Math.max(48, this.font.width(Component.translatable("button.simukraftextra.back").getString())    + 12));
-        int wRefresh = Math.min(56, Math.max(40, this.font.width("刷新") + 12));
-        int wOpenDir = Math.min(68, Math.max(56, this.font.width("打开目录") + 12));
+        // ============= 底部栏布局：左组 4 个 + 中间文字 + 右组 8 个 =============
+        int wBack    = Math.min(60, Math.max(44, this.font.width(Component.translatable("button.simukraftextra.back").getString())    + 10));
+        int wUndo    = Math.min(52, Math.max(40, this.font.width("撤销") + 10));
+        int wRefresh = Math.min(52, Math.max(38, this.font.width("刷新") + 10));
+        int wOpenDir = Math.min(62, Math.max(52, this.font.width("打开目录") + 10));
         int wNewTpl  = Math.min(88, Math.max(72, this.font.width("+ 新建模板") + 12));
         int wDel     = Math.max(40, this.font.width("删除") + 12);
         int wDup     = Math.max(40, this.font.width("复制") + 12);
@@ -242,13 +243,13 @@ public class RoadBlueprintExportScreen extends Screen {
 
         // 左组X
         int xBack     = 8;
-        int xRefresh  = xBack + wBack + gap;
+        int xUndo     = xBack + wBack + gap;
+        int xRefresh  = xUndo + wUndo + gap;
         int xOpenDir  = xRefresh + wRefresh + gap;
         int leftEnd   = xOpenDir + wOpenDir;
-        int minTextSpace = 140;  // 中间显示"20 个模板,已勾选 1"至少需要的空间
+        int minTextSpace = 140;
 
-        // 先按底部栏尝试放 8 个右组（从右往左倒排）
-        // 顺序：从右到左 cancel <- save <- batch <- invert <- selAll <- dup <- del <- newTpl
+        // 右组（从右往左倒排）
         int xCancel   = this.width - wCancel - gap;
         int xSave     = xCancel   - gap - wSave;
         int xBatch    = xSave     - gap - wBatch;
@@ -259,12 +260,12 @@ public class RoadBlueprintExportScreen extends Screen {
         int xNewTpl   = xDel      - gap - wNewTpl;
         int rightStart = xNewTpl;
 
-        // 检查：左组宽度 + 中间最小文字空间 + 右组8个总宽度 是否超过 this.width
+        // 检查空间是否足够
         int totalGroupW = leftEnd + minTextSpace + (this.width - xNewTpl);
-        int availableForAll = this.width - gap;  // 从 x=8 到 x=width-gap 的总可用空间
+        int availableForAll = this.width - gap;
         if (totalGroupW > availableForAll) {
-            // 空间不够：按比例压缩右组8个按钮宽度，但保留最小可点（文字宽 + 4）
             int minWBack    = this.font.width(Component.translatable("button.simukraftextra.back").getString())    + 4;
+            int minWUndo    = this.font.width("撤销") + 4;
             int minWRefresh = this.font.width("刷新") + 4;
             int minWOpenDir = this.font.width("打开目录") + 4;
             int minWNewTpl  = this.font.width("+ 新建") + 4;
@@ -276,46 +277,47 @@ public class RoadBlueprintExportScreen extends Screen {
             int minWSave    = this.font.width("保存") + 4;
             int minWCancel  = this.font.width("取消") + 4;
 
-            int idealSum = (wBack + wRefresh + wOpenDir) + (wNewTpl + wDel + wDup + wSelAll + wInvert + wBatch + wSave + wCancel)
-                    + gap * (3 - 1 + 8 - 1) + minTextSpace + 8;  // 8 是左起始间隙
-            int minSum   = (minWBack + minWRefresh + minWOpenDir) + (minWNewTpl + minWDel + minWDup + minWSelAll + minWInvert + minWBatch + minWSave + minWCancel)
-                    + gap * (3 - 1 + 8 - 1) + minTextSpace + 8;
-            int want     = this.width;
+            int leftIdealSum = wBack + wUndo + wRefresh + wOpenDir;
+            int rightIdealSum = wNewTpl + wDel + wDup + wSelAll + wInvert + wBatch + wSave + wCancel;
+            int leftMinSum = minWBack + minWUndo + minWRefresh + minWOpenDir;
+            int rightMinSum = minWNewTpl + minWDel + minWDup + minWSelAll + minWInvert + minWBatch + minWSave + minWCancel;
+            int want = this.width;
             float scale;
-            if (minSum >= want) {
-                scale = (float)(want - (gap * 10 + minTextSpace + 8)) /
-                        (float)((minWBack + minWRefresh + minWOpenDir) + (minWNewTpl + minWDel + minWDup + minWSelAll + minWInvert + minWBatch + minWSave + minWCancel));
-                wBack    = Math.max(28, (int)(minWBack    * scale));
-                wRefresh = Math.max(28, (int)(minWRefresh * scale));
-                wOpenDir = Math.max(36, (int)(minWOpenDir * scale));
-                wNewTpl  = Math.max(36, (int)(minWNewTpl  * scale));
-                wDel     = Math.max(28, (int)(minWDel     * scale));
-                wDup     = Math.max(28, (int)(minWDup     * scale));
-                wSelAll  = Math.max(28, (int)(minWSelAll  * scale));
-                wInvert  = Math.max(28, (int)(minWInvert  * scale));
-                wBatch   = Math.max(44, (int)(minWBatch   * scale));
-                wSave    = Math.max(32, (int)(minWSave    * scale));
-                wCancel  = Math.max(32, (int)(minWCancel  * scale));
+            if (leftMinSum + rightMinSum + gap * (3 + 7) + minTextSpace + 8 >= want) {
+                scale = (float) (want - (gap * 10 + minTextSpace + 8)) / (float) (leftMinSum + rightMinSum);
+                wBack = Math.max(24, (int) (minWBack * scale));
+                wUndo = Math.max(28, (int) (minWUndo * scale));
+                wRefresh = Math.max(24, (int) (minWRefresh * scale));
+                wOpenDir = Math.max(32, (int) (minWOpenDir * scale));
+                wNewTpl = Math.max(32, (int) (minWNewTpl * scale));
+                wDel = Math.max(24, (int) (minWDel * scale));
+                wDup = Math.max(24, (int) (minWDup * scale));
+                wSelAll = Math.max(24, (int) (minWSelAll * scale));
+                wInvert = Math.max(24, (int) (minWInvert * scale));
+                wBatch = Math.max(40, (int) (minWBatch * scale));
+                wSave = Math.max(28, (int) (minWSave * scale));
+                wCancel = Math.max(28, (int) (minWCancel * scale));
             } else {
-                scale = (float)(want - (gap * 10 + minTextSpace + 8)) /
-                        (float)((wBack + wRefresh + wOpenDir) + (wNewTpl + wDel + wDup + wSelAll + wInvert + wBatch + wSave + wCancel));
-                wBack    = (int)(wBack    * scale);
-                wRefresh = (int)(wRefresh * scale);
-                wOpenDir = (int)(wOpenDir * scale);
-                wNewTpl  = (int)(wNewTpl  * scale);
-                wDel     = (int)(wDel     * scale);
-                wDup     = (int)(wDup     * scale);
-                wSelAll  = (int)(wSelAll  * scale);
-                wInvert  = (int)(wInvert  * scale);
-                wBatch   = (int)(wBatch   * scale);
-                wSave    = (int)(wSave    * scale);
-                wCancel  = (int)(wCancel  * scale);
+                scale = (float) (want - (gap * 10 + minTextSpace + 8)) / (float) (leftIdealSum + rightIdealSum);
+                wBack = (int) (wBack * scale);
+                wUndo = (int) (wUndo * scale);
+                wRefresh = (int) (wRefresh * scale);
+                wOpenDir = (int) (wOpenDir * scale);
+                wNewTpl = (int) (wNewTpl * scale);
+                wDel = (int) (wDel * scale);
+                wDup = (int) (wDup * scale);
+                wSelAll = (int) (wSelAll * scale);
+                wInvert = (int) (wInvert * scale);
+                wBatch = (int) (wBatch * scale);
+                wSave = (int) (wSave * scale);
+                wCancel = (int) (wCancel * scale);
             }
-            // 重新按压缩后的宽度计算X
-            xBack     = 8;
-            xRefresh  = xBack + wBack + gap;
-            xOpenDir  = xRefresh + wRefresh + gap;
-            leftEnd   = xOpenDir + wOpenDir;
+            // 重新计算X
+            xBack = 8;
+            xUndo = xBack + wBack + gap;
+            xRefresh = xUndo + wUndo + gap;
+            xOpenDir = xRefresh + wRefresh + gap;
+            leftEnd = xOpenDir + wOpenDir;
 
             xCancel   = this.width - wCancel - gap;
             xSave     = xCancel   - gap - wSave;
@@ -335,6 +337,13 @@ public class RoadBlueprintExportScreen extends Screen {
                 .bounds(xBack, bottomBarY, wBack, 20)
                 .build();
         addRenderableWidget(backBtn);
+
+        undoBtn = Button.builder(Component.literal("撤销"),
+                btn -> com.sim.u.kraft.road.network.RoadUndoPacket.send())
+                .bounds(xUndo, bottomBarY, wUndo, 20)
+                .build();
+        undoBtn.active = false;
+        addRenderableWidget(undoBtn);
 
         searchBox = new EditBox(this.font, leftPanelX + 8, 44, leftPanelW - 16, 16,
                 Component.literal("搜索模板..."));
@@ -1969,6 +1978,14 @@ public class RoadBlueprintExportScreen extends Screen {
             activeContextMenu = null;
         }
         return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    public void updateUndoButton(boolean canUndo, String undoDesc) {
+        if (undoBtn != null) {
+            undoBtn.active = canUndo;
+            String label = canUndo && !undoDesc.isEmpty() ? "撤销: " + undoDesc : "撤销";
+            undoBtn.setMessage(net.minecraft.network.chat.Component.literal(label));
+        }
     }
 
     @Override

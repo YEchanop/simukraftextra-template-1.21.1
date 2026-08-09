@@ -46,6 +46,7 @@ public class SimUKraftExtraClient {
     public static final KeyMapping ROAD_MOVE_RIGHT = new KeyMapping("key.simukraftextra.road.move_right", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.simukraftextra");
     public static final KeyMapping ROAD_MOVE_UP = new KeyMapping("key.simukraftextra.road.move_up", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, "key.categories.simukraftextra");
     public static final KeyMapping ROAD_MOVE_DOWN = new KeyMapping("key.simukraftextra.road.move_down", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.simukraftextra");
+    public static final KeyMapping ROAD_UNDO = new KeyMapping("key.simukraftextra.road.undo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.simukraftextra");
 
     @EventBusSubscriber(modid = SimUKraftExtra.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ModBusEvents {
@@ -64,6 +65,7 @@ public class SimUKraftExtraClient {
             event.register(ROAD_MOVE_RIGHT);
             event.register(ROAD_MOVE_UP);
             event.register(ROAD_MOVE_DOWN);
+            event.register(ROAD_UNDO);
         }
 
         @SubscribeEvent
@@ -123,6 +125,15 @@ public class SimUKraftExtraClient {
             }
 
             if (mc.screen != null) return;
+
+            long window = mc.getWindow().getWindow();
+            boolean ctrlDown = InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_CONTROL) ||
+                    InputConstants.isKeyDown(window, GLFW.GLFW_KEY_RIGHT_CONTROL);
+
+            // 撤销 Ctrl+Z
+            if (ctrlDown && ROAD_UNDO.consumeClick()) {
+                com.sim.u.kraft.road.network.RoadUndoPacket.send();
+            }
 
             while (SHOP_KEY.consumeClick()) {
                 mc.setScreen(new ShopScreen());
